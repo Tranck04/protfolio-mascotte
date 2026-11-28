@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { DOCK_INSET } from './introTimeline'
+import { heroDock } from './heroDock'
 import type { MascotController } from '../mascot/types'
 import { contactDock, contactTravel } from './contactTravel'
 import { sceneShape, SHAPE_MORPH_DURATION } from '../mascot/sceneShapes'
@@ -41,7 +41,7 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
     const slot = home.getBoundingClientRect()
     const heroY = Number(gsap.getProperty(heroPanel, 'y')) || 0
     const radius = Math.max(1, mascotElement.offsetWidth * 100 / 220)
-    const dock = { x: photo.right - bounds.left - radius * DOCK_INSET, y: photo.top - bounds.top - heroY - radius * DOCK_INSET }
+    const dock = heroDock(stage, heroPanel, frame, radius, heroY)
     const target = { x: slot.left + slot.width / 2 - bounds.left, y: slot.top + slot.height / 2 - bounds.top }
     const rightExit = photo.right - bounds.left + radius * 1.1
     const escapeX = rightExit + radius < stage.clientWidth - 4 ? rightExit : Math.max(radius + 4, photo.left - bounds.left - radius * 1.1)

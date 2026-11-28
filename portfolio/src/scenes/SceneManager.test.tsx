@@ -353,6 +353,7 @@ it('keeps headers and footers outside the central scrollers, including the cente
   expect(container.querySelector('.contact-content > .contact-heading')).not.toBeNull()
   expect(container.querySelector('.contact-content > .contact-actions')).not.toBeNull()
   expect(container.querySelector('.hero-grid')!.hasAttribute('data-scene-scroll')).toBe(true)
+  expect(container.querySelector('.hero-grid')!.hasAttribute('data-scroll-region')).toBe(true)
 })
 
 it('keeps one decorative background across all scenes, themes and project overlays', async () => {

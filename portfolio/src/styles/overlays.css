@@ -1,0 +1,19 @@
+/*
+ * Shared consultation overlay shell.
+ *
+ * Project case studies and journey entries deliberately use the same outer
+ * envelope: centred panel, backdrop, close control and internal scroller.
+ * Their editorial contents remain owned by their respective components.
+ */
+.overlay-layer { position: absolute; inset: 0; }
+.overlay-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-ink) 58%, transparent); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: 0; }
+.overlay-panel { position: absolute; top: 0; left: 0; width: min(90vw, 1180px); height: min(88dvh, 920px); background: var(--bg); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 90px color-mix(in srgb, var(--color-ink) 45%, transparent); opacity: 0; will-change: transform, width, height; }
+.overlay-panel:focus { outline: none; }
+.overlay-close { position: absolute; z-index: 4; top: 18px; right: 18px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--fg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.overlay-close:hover { color: var(--accent); border-color: var(--accent); }
+.overlay-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: clamp(30px, 4vw, 58px) clamp(26px, 4.5vw, 64px) 52px; }
+@media (max-width: 760px) {
+  .overlay-panel { width: min(92vw, 680px); height: min(90dvh, 720px); }
+  .overlay-close { top: 12px; right: 12px; width: 38px; height: 38px; }
+  .overlay-scroll { padding: 44px 22px 36px; }
+}

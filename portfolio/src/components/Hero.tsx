@@ -7,7 +7,7 @@ import type { MascotReaction } from '../mascot/reactions'
 export function Hero({ heroRef, frameRef, active, announce, showProjects, showContact, onReact }: { heroRef: RefObject<HTMLElement | null>; frameRef: RefObject<HTMLDivElement | null>; active: boolean; announce: (text: string) => void; showProjects: () => void; showContact: () => void; onReact?: (reaction: MascotReaction) => void }) {
   return <section ref={heroRef} id="hero" className="hero" aria-labelledby="hero-title" inert={!active} aria-hidden={!active}>
     <div className="hero-top"><span className="eyebrow"><span className="tiny-dot" /> PORTFOLIO </span><span className="edition">Casablanca - Maroc</span></div>
-    <div className="hero-grid" data-scene-scroll="">
+    <div className="hero-grid" data-scene-scroll="" data-scroll-region="">
       <div className="hero-copy">
         <p className="role"><span /> Ingénieur Logiciel</p>
         <h1 id="hero-title" tabIndex={-1}>Tracy Franck<br /><span>Mukendi<span className="name-period">.</span></span></h1>

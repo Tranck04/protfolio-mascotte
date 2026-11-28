@@ -135,23 +135,15 @@ html, body, #root { height: 100%; overflow: hidden; }
   .project-card-small .tech-list li { font-size: 8px; padding: 4px 5px; }
   .project-select { padding: 13px 11px; }
 }
-/* Floating project overlay — the card grows into a consultation panel. */
-.project-overlay { position: absolute; inset: 0; z-index: 6; }
-.project-overlay-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-ink) 58%, transparent); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: 0; }
-.project-overlay-panel { position: absolute; top: 0; left: 0; width: min(90vw, 1180px); height: min(88dvh, 920px); background: var(--bg); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 90px color-mix(in srgb, var(--color-ink) 45%, transparent); opacity: 0; will-change: transform, width, height; }
-.project-overlay-panel:focus { outline: none; }
-.overlay-close { position: absolute; z-index: 4; top: 18px; right: 18px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--fg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.overlay-close:hover { color: var(--accent); border-color: var(--accent); }
-.overlay-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: clamp(30px, 4vw, 58px) clamp(26px, 4.5vw, 64px) 52px; }
+/* Floating project overlay — the card grows into a consultation panel.
+   Its envelope, close control and scroller live in overlays.css. */
+.project-overlay { z-index: 6; }
 .overlay-captures { margin-top: 46px; border-top: 1px solid var(--line); padding-top: 32px; }
 .overlay-captures h3 { font: 10px var(--font-mono); letter-spacing: .5px; margin: 0 0 17px; }
 .overlay-captures .unavailable-links { margin: 0; }
 .overlay-capture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .overlay-capture-grid img { display: block; width: 100%; aspect-ratio: 1.5; object-fit: cover; border: 1px solid var(--line); border-radius: 14px; }
 @media (max-width: 760px) {
-  .project-overlay-panel { width: min(92vw, 680px); height: min(90dvh, 720px); }
-  .overlay-close { top: 12px; right: 12px; width: 38px; height: 38px; }
-  .overlay-scroll { padding: 44px 22px 36px; }
   .overlay-captures { margin-top: 36px; padding-top: 25px; }
 }
 

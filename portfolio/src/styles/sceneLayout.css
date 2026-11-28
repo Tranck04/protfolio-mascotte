@@ -66,8 +66,24 @@
   :root { --scene-left: 5%; --scene-right: 110px; }
 }
 @media (max-width: 760px) {
-  :root { --scene-top: 28px; --scene-bottom: 105px; --scene-left: 26px; --scene-right: 26px; --scene-footer-height: 110px; }
+  :root { --scene-top: 28px; --scene-bottom: 105px; --scene-left: 26px; --scene-right: 26px; --scene-footer-height: 0px; }
+  /* On mobile the fixed navigation is the only bottom bar: scenes keep a header row and a scrolling body. */
+  .stage :is(.hero, .projects-shell, .journey-shell, .skills-shell, .contact-shell) { grid-template-rows: 16px minmax(0, 1fr); }
+  .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer, .archive-note) { display: none; }
   .scene-body, .stage .hero-grid { padding: 28px 4px 22px; }
+  /* Keep a header dock for Bloub outside the Hero's existing content scroller. */
+  .stage .hero { grid-template-rows: calc(40px + clamp(70px, 17vw, 110px)) minmax(0, 1fr); padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); pointer-events: none; }
+  .stage .hero-top, .stage .hero-grid { pointer-events: auto; }
+  .stage .hero-top { align-self: start; }
+  .stage .hero-bottom { display: none; }
+  .stage .hero-grid { gap: 44px; padding-top: 16px; padding-bottom: 28px; }
+  .stage .hero-copy, .stage .hero-grid > .portrait-wrap { flex-shrink: 0; min-width: 0; max-width: 100%; }
+  .stage .hero-copy .role { max-width: none; padding-top: 0; margin-bottom: 22px; }
+  .stage .hero-copy h1 { font-size: clamp(42px, 12.8vw, 96px); }
+  .stage .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .stage .hero-actions .button { max-width: 100%; white-space: normal; padding-block: 12px; }
+  .stage .hero-grid > .portrait-wrap { position: relative; top: auto; order: 0; width: min(100%, 320px); align-self: center; margin: 0; }
+  .stage .hero .portrait-frame { aspect-ratio: .88; max-height: none; }
   .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer, .archive-note) { font-size: 8px; flex-direction: row; }
   .stage :is(.projects-footer, .journey-bottom, .skills-bottom, .contact-footer) button { min-height: 44px; }
   .stage .contact-footer > span { width: auto; }

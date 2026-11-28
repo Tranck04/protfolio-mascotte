@@ -1,9 +1,10 @@
 import gsap from 'gsap'
 import type { MascotController } from '../mascot/types'
+import { heroDock } from './heroDock'
+export { DOCK_INSET } from './heroDock'
 
 export const INTRO_TIMING = { pop: 0.2, morph: 0.95, roll: 1.7, stop: 3.8, wink: 4.1, rest: 4.95, exit: 5.6, settled: 7.3 } as const
 export const rollingDegrees = (distance: number, radius: number) => distance / radius * 180 / Math.PI
-export const DOCK_INSET = 0.35
 const GREETING_WORDS = ['Hello', 'Hola', 'مرحبا', 'こんにちは', '你好'] as const
 /** During the wink the greeting cycles through languages without extending the intro. */
 const greetingWordAt = (time: number) => {
@@ -24,7 +25,6 @@ export function createIntroTimeline({ stage, hero, intro, greeting, frame, nav, 
   const tl = gsap.timeline({ paused: true })
   const local = (rect: DOMRect) => ({ left: rect.left - stage.getBoundingClientRect().left, top: rect.top - stage.getBoundingClientRect().top, right: rect.right - stage.getBoundingClientRect().left, bottom: rect.bottom - stage.getBoundingClientRect().top })
   gsap.set(hero, { x: 0, autoAlpha: 1 })
-  const photo = local(frame.getBoundingClientRect())
   const text = local(greeting.getBoundingClientRect())
   const word = greeting.querySelector<HTMLElement>('.greeting-word')
   if (word) { word.style.width = ''; word.style.fontSize = '' }
@@ -46,7 +46,7 @@ export function createIntroTimeline({ stage, hero, intro, greeting, frame, nav, 
   }
   const size = stage.querySelector<HTMLElement>('.mascot')!.offsetWidth
   const radius = size * 100 / 220
-  const dock = { x: photo.right - radius * DOCK_INSET, y: photo.top - radius * DOCK_INSET }
+  const dock = heroDock(stage, hero, frame, radius)
   const endX = Math.max(radius + 18, text.left - radius - 18)
   const startX = Math.min(stage.clientWidth - radius - 22, text.right + radius + 28)
   const rollRotation = rollingDegrees(endX - startX, radius)

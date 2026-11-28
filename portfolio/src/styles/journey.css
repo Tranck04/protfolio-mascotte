@@ -95,6 +95,9 @@
   .journey-heading h2 { font-size: clamp(37px, 7.5vw, 52px); max-width: 420px; }
   .journey-heading > p { font-size: 12px; margin-top: 13px; }
   .journey-layout { display: flex; flex-direction: column; gap: 20px; }
+  /* The timeline owns the full width; its details move into the dialog. */
+  .journey-timeline { width: 100%; }
+  .journey-detail-slot { display: none; }
   .journey-timeline ol { gap: 2px; }
   .journey-rail, .journey-line { top: 10px; bottom: 10px; }
   .journey-trigger { min-height: 46px; padding: 8px 10px 8px 28px; }
@@ -108,5 +111,15 @@
   .journey-legend li { font-size: 10px; }
   .journey-return { font-size: 10px; }
   .journey-instruction { display: none; }
+  /* Freeze the timeline behind the modal without losing its scroll offset. */
+  .journey-panel[data-overlay-open='true'] { overflow: hidden; }
+  .journey-panel[data-overlay-open='true'] .scene-body,
+  .journey-panel[data-overlay-open='true'] .journey-timeline { overflow: hidden; }
+  /* Same centred envelope as ProjectOverlay; only the editorial content differs. */
+  .journey-overlay { z-index: 6; display: flex; align-items: center; justify-content: center; }
+  .journey-overlay .overlay-panel { position: relative; top: auto; left: auto; }
+  /* The journey content is the overlay content itself: no nested card, border or radius. */
+  .journey-overlay .journey-detail { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .journey-overlay .journey-detail-category { padding-right: 48px; }
 }
 @media (max-width: 370px) { .journey-shell { padding-left: 20px; padding-right: 20px; } }
