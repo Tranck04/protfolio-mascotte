@@ -19,34 +19,35 @@ beforeEach(() => {
 afterEach(async () => { await act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 const control = (id: string) => host.querySelector<HTMLButtonElement>(`[data-skill-control="${id}"]`)!
 const title = () => host.querySelector('#skill-domain-title')!.textContent
-const render = (active = true, reduced = true) => act(() => root.render(<SkillsScene sceneRef={() => {}} active={active} visible={active} reduced={reduced} journey={() => {}} contact={() => {}} openProject={openProject} />))
+const render = (active = true, reduced = true, projectOpen = false) => act(() => root.render(<SkillsScene sceneRef={() => {}} active={active} visible={active} reduced={reduced} journey={() => {}} contact={() => {}} openProject={openProject} projectOpen={projectOpen} />))
+const stubViewport = (mobile: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: mobile, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
 
-it('shows a five-axis radar and the Frontend details immediately with its tagline', async () => {
+it('shows a five-axis radar and the Backend details immediately with its tagline', async () => {
   await render()
-  expect(title()).toBe('Développement frontend.')
-  expect(control('frontend').getAttribute('aria-pressed')).toBe('true')
+  expect(title()).toBe('Développement backend.')
+  expect(control('backend').getAttribute('aria-pressed')).toBe('true')
   expect(host.querySelectorAll('.radar-grid')).toHaveLength(5)
   expect(host.querySelectorAll('.radar-spoke')).toHaveLength(5)
   expect(host.querySelectorAll('[data-skill-control]')).toHaveLength(5)
-  expect(host.textContent).toContain('Construire des interfaces fonctionnelles')
-  expect(host.querySelector('.skill-tags')!.textContent).toContain('React')
+  expect(host.textContent).toContain('Concevoir la logique métier')
+  expect(host.querySelector('.skill-tags')!.textContent).toContain('Python')
   expect(host.textContent).toContain('Axes de progression')
   expect(host.textContent).not.toContain('%')
 })
 
 it('previews a hovered axis while preserving the committed selection and restores on radar exit', async () => {
   await render()
-  await act(() => control('backend').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })))
-  expect(title()).toBe('Développement backend.')
-  expect(control('frontend').getAttribute('aria-pressed')).toBe('true')
+  await act(() => control('data').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })))
+  expect(title()).toBe('Données & analyse.')
+  expect(control('backend').getAttribute('aria-pressed')).toBe('true')
   await act(() => host.querySelector('.skills-radar')!.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' })))
-  expect(title()).toBe('Développement frontend.')
-  await act(() => control('data').click())
+  expect(title()).toBe('Développement backend.')
+  await act(() => control('architecture').click())
   await act(() => control('devops').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })))
   expect(title()).toBe('Outils & environnement.')
   await act(() => host.querySelector('.skills-radar')!.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' })))
-  expect(title()).toBe('Données & analyse.')
-  expect(control('data').getAttribute('aria-pressed')).toBe('true')
+  expect(title()).toBe('Architecture logicielle.')
+  expect(control('architecture').getAttribute('aria-pressed')).toBe('true')
 })
 
 it('supports SVG point selection and keyboard focus, arrow navigation and native buttons', async () => {
@@ -56,12 +57,12 @@ it('supports SVG point selection and keyboard focus, arrow navigation and native
   await act(() => control('backend').focus())
   expect(title()).toBe('Développement backend.')
   await act(() => control('backend').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })))
-  expect(document.activeElement).toBe(control('data'))
-  expect(title()).toBe('Données & analyse.')
+  expect(document.activeElement).toBe(control('frontend'))
+  expect(title()).toBe('Développement frontend.')
   expect(control('architecture').getAttribute('aria-pressed')).toBe('true')
-  await act(() => control('data').click())
-  expect(control('data').getAttribute('aria-pressed')).toBe('true')
-  expect(control('data').tagName).toBe('BUTTON')
+  await act(() => control('frontend').click())
+  expect(control('frontend').getAttribute('aria-pressed')).toBe('true')
+  expect(control('frontend').tagName).toBe('BUTTON')
 })
 
 it('exposes all five qualitative definitions and closes the accessible scale with Escape', async () => {
@@ -77,30 +78,74 @@ it('exposes all five qualitative definitions and closes the accessible scale wit
   expect(document.activeElement).toBe(details.querySelector('summary'))
 })
 
-it('keeps the scale information inside a small viewport when its trigger is near the top', async () => {
+it('keeps the scale sheet inside a small viewport on mobile, as an overlay', async () => {
   vi.stubGlobal('innerWidth', 390)
   vi.stubGlobal('innerHeight', 500)
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
   await render()
   const details = host.querySelector<HTMLDetailsElement>('.skill-level-legend')!
-  const summary = details.querySelector('summary')!
   const panel = details.querySelector<HTMLElement>('.skill-scale-content')!
-  vi.spyOn(summary, 'getBoundingClientRect').mockReturnValue(new DOMRect(190, 75, 170, 44))
-  vi.spyOn(details, 'getBoundingClientRect').mockReturnValue(new DOMRect(190, 75, 170, 44))
   Object.defineProperty(panel, 'scrollHeight', { value: 600 })
   await act(() => { details.open = true; details.dispatchEvent(new Event('toggle')) })
-  const x = 190 + parseFloat(panel.style.left)
-  const y = 75 + parseFloat(panel.style.top)
+  expect(panel.style.position).toBe('fixed')
+  const x = parseFloat(panel.style.left)
+  const y = parseFloat(panel.style.top)
   expect(x).toBeGreaterThanOrEqual(16)
   expect(x + parseFloat(panel.style.width)).toBeLessThanOrEqual(374)
   expect(y).toBeGreaterThanOrEqual(16)
   expect(y + parseFloat(panel.style.maxHeight)).toBeLessThanOrEqual(484)
 })
 
-it('opens the associated case study from the Frontend panel', async () => {
+it('opens the associated case study from the default panel', async () => {
   await render()
   const button = [...host.querySelectorAll<HTMLButtonElement>('.skill-projects button')].find(button => button.textContent!.includes('ProjectHub'))!
   await act(() => button.click())
   expect(openProject).toHaveBeenCalledWith('projecthub')
+})
+
+it('keeps the detached panel on desktop and never opens a mobile sheet', async () => {
+  stubViewport(false)
+  await render()
+  expect(host.querySelector('.skill-details')).not.toBeNull()
+  expect(host.querySelector('.skills-overlay')).toBeNull()
+  await act(() => control('data').click())
+  expect(host.querySelector('.skills-overlay')).toBeNull()
+  expect(title()).toBe('Données & analyse.')
+})
+
+it('opens the fiche as a mobile sheet on selection, never on arrival, and returns focus on Escape', async () => {
+  stubViewport(true)
+  await render()
+  // Backend stays the committed default, but nothing is forced open on arrival.
+  expect(control('backend').getAttribute('aria-pressed')).toBe('true')
+  expect(host.textContent).toContain('Touchez un domaine pour découvrir mes compétences.')
+  expect(host.querySelector('.skills-overlay')).toBeNull()
+  expect(host.querySelector('.skill-details')).toBeNull()
+  await act(() => control('frontend').click())
+  expect(host.querySelector('.skills-overlay [role="dialog"]')).not.toBeNull()
+  expect(title()).toBe('Développement frontend.')
+  expect(host.querySelector('.skills-shell')!.hasAttribute('inert')).toBe(true)
+  expect(host.querySelector('.skills-panel')!.getAttribute('data-overlay-open')).toBe('true')
+  await act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })))
+  expect(host.querySelector('.skills-overlay')).toBeNull()
+  expect(host.querySelector('.skills-panel')!.getAttribute('data-overlay-open')).toBeNull()
+  expect(document.activeElement).toBe(control('frontend'))
+})
+
+it('keeps the mobile fiche mounted while a project study is stacked above it', async () => {
+  stubViewport(true)
+  await render()
+  await act(() => control('backend').click())
+  const reference = [...host.querySelectorAll<HTMLButtonElement>('.skills-overlay .skill-projects button')].find(button => button.textContent!.includes('Noven'))!
+  await act(() => reference.click())
+  expect(openProject).toHaveBeenCalledWith('noven')
+  await render(true, true, true)
+  expect(host.querySelector('.skills-overlay .skill-details')).not.toBeNull()
+  // The stacked project owns the keyboard: Escape must not close the fiche underneath.
+  await act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })))
+  expect(host.querySelector('.skills-overlay')).not.toBeNull()
+  await render(true, true, false)
+  expect(host.querySelector('.skills-overlay .skill-details')).not.toBeNull()
 })
 
 it('keeps non-catalogue references static and renders the Data groups', async () => {

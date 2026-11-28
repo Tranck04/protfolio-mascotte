@@ -46,7 +46,7 @@ export function createIntroTimeline({ stage, hero, intro, greeting, frame, nav, 
   }
   const size = stage.querySelector<HTMLElement>('.mascot')!.offsetWidth
   const radius = size * 100 / 220
-  const dock = heroDock(stage, hero, frame, radius)
+  const dock = heroDock(stage, frame, radius)
   const endX = Math.max(radius + 18, text.left - radius - 18)
   const startX = Math.min(stage.clientWidth - radius - 22, text.right + radius + 28)
   const rollRotation = rollingDegrees(endX - startX, radius)

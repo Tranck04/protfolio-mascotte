@@ -75,8 +75,10 @@
   .journey-panel .scene-body { display: flex; flex-direction: column; }
   .journey-layout { min-height: 0; align-items: stretch; }
   .journey-timeline { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .journey-detail-slot { height: 100%; min-height: 0; }
-  .journey-detail { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  /* Spread the seven steps across the full height; the current gap stays the minimum spacing. */
+  .journey-timeline ol { display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
+  .journey-detail-slot { height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; }
+  .journey-detail { height: auto; max-height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 }
 @media (min-width: 1600px) { .journey-shell { padding-left: 90px; padding-right: 100px; } }
 @media (max-width: 1100px) {
@@ -98,12 +100,16 @@
   /* The timeline owns the full width; its details move into the dialog. */
   .journey-timeline { width: 100%; }
   .journey-detail-slot { display: none; }
-  .journey-timeline ol { gap: 2px; }
-  .journey-rail, .journey-line { top: 10px; bottom: 10px; }
-  .journey-trigger { min-height: 46px; padding: 8px 10px 8px 28px; }
-  .journey-point { width: 9px; height: 9px; left: 3px; }
-  .journey-event-title { font-size: 14px; }
-  .journey-event-organization { display: none; }
+  /* Mobile timeline: three readable rows per milestone and room to breathe. */
+  .journey-timeline ol { gap: 12px; padding-bottom: 16px; }
+  .journey-rail, .journey-line { top: 20px; bottom: 20px; }
+  .journey-milestone + .journey-milestone .journey-trigger::before { content: ''; position: absolute; left: 30px; right: 0; top: -6px; height: 1px; background: var(--line); pointer-events: none; }
+  .journey-trigger { min-height: 78px; padding: 14px 14px 14px 30px; }
+  .journey-point { width: 10px; height: 10px; left: 3px; }
+  .journey-event-label { gap: 5px; }
+  .journey-period { font-size: 10px; }
+  .journey-event-title { font-size: 15px; line-height: 1.35; }
+  .journey-event-organization { display: block; font-size: 12px; line-height: 1.45; }
   .journey-detail { padding: 22px 20px; }
   .journey-detail h3 { font-size: 27px; }
   .journey-bottom { gap: 20px; padding-top: 20px; margin-top: 22px; align-items: flex-start; justify-content: flex-start; }
@@ -117,7 +123,8 @@
   .journey-panel[data-overlay-open='true'] .journey-timeline { overflow: hidden; }
   /* Same centred envelope as ProjectOverlay; only the editorial content differs. */
   .journey-overlay { z-index: 6; display: flex; align-items: center; justify-content: center; }
-  .journey-overlay .overlay-panel { position: relative; top: auto; left: auto; }
+  .journey-overlay .overlay-panel { position: relative; top: auto; left: auto; height: auto; max-height: none; }
+  .journey-overlay .overlay-scroll { height: auto; max-height: min(90dvh, 720px); }
   /* The journey content is the overlay content itself: no nested card, border or radius. */
   .journey-overlay .journey-detail { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
   .journey-overlay .journey-detail-category { padding-right: 48px; }

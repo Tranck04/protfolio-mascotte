@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { heroDock } from './heroDock'
+import { DOCK_INSET, heroDock, heroDockInNav } from './heroDock'
 import type { MascotController } from '../mascot/types'
 import { contactDock, contactTravel } from './contactTravel'
 import { sceneShape, SHAPE_MORPH_DURATION } from '../mascot/sceneShapes'
@@ -14,11 +14,11 @@ export function quadraticPoint(start: Point, control: Point, end: Point, t: numb
   return { x: (1 - t) ** 2 * start.x + 2 * (1 - t) * t * control.x + t * t * end.x, y: (1 - t) ** 2 * start.y + 2 * (1 - t) * t * control.y + t * t * end.y }
 }
 
-export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPanel, journeyPanel, skillsPanel, contactPanel, contactAnchor, frame, home, mascotElement, mascot, background, reduced, onStart, onComplete }: {
+export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPanel, journeyPanel, skillsPanel, contactPanel, contactAnchor, frame, home, mascotElement, mascot, background, reduced, mobile, onStart, onComplete, onHeroDock }: {
   stage: HTMLElement; heroPanel: HTMLElement; heroScroll: HTMLElement; projectsPanel: HTMLElement; journeyPanel?: HTMLElement; skillsPanel?: HTMLElement; contactPanel?: HTMLElement; contactAnchor?: HTMLElement; frame: HTMLElement; home: HTMLElement;
-  mascotElement: HTMLElement; mascot: MascotController; reduced: () => boolean;
+  mascotElement: HTMLElement; mascot: MascotController; reduced: () => boolean; mobile?: () => boolean;
   background?: BackgroundController;
-  onStart: (scene: ContentScene) => void; onComplete: (scene: ContentScene) => void;
+  onStart: (scene: ContentScene) => void; onComplete: (scene: ContentScene) => void; onHeroDock?: (inNav: boolean) => void;
 }) {
   let current: ContentScene = 'hero'
   let destination: ContentScene = 'hero'
@@ -26,6 +26,8 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
   let disposed = false
   let timeline: gsap.core.Timeline | null = null
   let watchdog: ReturnType<typeof setTimeout> | undefined
+  let heroDockInNavState = false
+  let heroDockTween: gsap.core.Tween | null = null
   const height = () => stage.clientHeight || window.innerHeight
   const panels = [heroPanel, projectsPanel, journeyPanel, skillsPanel, contactPanel]
   const panelY = (index: number, scene: ContentScene) => (index - CONTENT_SCENES.indexOf(scene)) * height()
@@ -41,7 +43,7 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
     const slot = home.getBoundingClientRect()
     const heroY = Number(gsap.getProperty(heroPanel, 'y')) || 0
     const radius = Math.max(1, mascotElement.offsetWidth * 100 / 220)
-    const dock = heroDock(stage, heroPanel, frame, radius, heroY)
+    const dock = heroDock(stage, frame, radius, heroY)
     const target = { x: slot.left + slot.width / 2 - bounds.left, y: slot.top + slot.height / 2 - bounds.top }
     const rightExit = photo.right - bounds.left + radius * 1.1
     const escapeX = rightExit + radius < stage.clientWidth - 4 ? rightExit : Math.max(radius + 4, photo.left - bounds.left - radius * 1.1)
@@ -55,6 +57,31 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
     Object.assign(mascot.pose, scene === 'contact' ? contactTarget() ?? { ...target, scale: navScale } : scene === 'hero' ? { ...dock, scale: 1 } : { ...target, scale: navScale })
     Object.assign(mascot.pose, { rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 })
     mascotElement.style.zIndex = scene === 'hero' ? '2' : '12'
+    mascot.render(mascot.time)
+  }
+  /**
+   * Mobile Hero: Bloub trails the portrait and, once her anchor leaves the
+   * scroll area, hands over to the navbar — still within the Hero scene.
+   */
+  function syncHeroDock() {
+    if (disposed || busy || current !== 'hero' || !mobile?.()) return
+    const { dock, target, navScale } = geometry()
+    const radius = Math.max(1, mascotElement.offsetWidth * 100 / 220)
+    const mascotBottom = frame.getBoundingClientRect().top - radius * DOCK_INSET + mascotElement.offsetWidth / 2
+    const viewportTop = heroScroll.getBoundingClientRect().top
+    const next = heroDockInNav(heroDockInNavState, mascotBottom, viewportTop)
+    const to = next ? { x: target.x, y: target.y, scale: navScale } : { x: dock.x, y: dock.y, scale: 1 }
+    if (next !== heroDockInNavState) {
+      heroDockInNavState = next
+      onHeroDock?.(next)
+      mascotElement.style.zIndex = next ? '12' : '2'
+      heroDockTween?.kill(); heroDockTween = null
+      if (reduced()) { Object.assign(mascot.pose, to, { opacity: 1 }); mascot.render(mascot.time) }
+      else heroDockTween = gsap.to(mascot.pose, { ...to, opacity: 1, duration: .45, ease: 'power2.inOut', overwrite: 'auto', onUpdate: () => mascot.render(mascot.time), onComplete: () => { heroDockTween = null } })
+      return
+    }
+    if (heroDockTween) return
+    Object.assign(mascot.pose, to, { opacity: 1 })
     mascot.render(mascot.time)
   }
   /** The destination always owns the final shape, even after an interrupted or reduced-motion transition. */
@@ -76,6 +103,7 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
       placePanels(current)
       applyShape(current)
       anchor(current)
+      if (current === 'hero') syncHeroDock()
     } catch {
       // Keep content and navigation accessible even if the animation adapter fails.
       panels.forEach((panel, index) => { if (panel) panel.style.transform = `translateY(${panelY(index, current)}px)` })
@@ -94,10 +122,14 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
     get timeline() { return timeline },
     go(scene: ContentScene) {
       if (disposed || busy || scene === current || !panels[CONTENT_SCENES.indexOf(scene)] || scene === 'contact' && !contactAnchor) return false
-      const involvesHero = current === 'hero' || scene === 'hero'
+      heroDockTween?.kill(); heroDockTween = null
+      const heroInNav = current === 'hero' && heroDockInNavState
+      // Already in the navbar: a scene change must not relaunch a portrait flight.
+      const involvesHero = (current === 'hero' || scene === 'hero') && !(heroInNav && scene !== 'hero')
       const involvesContact = current === 'contact' || scene === 'contact'
       destination = scene
       busy = true
+      if (scene !== 'hero') heroDockInNavState = false
       // Hero has no user-selected state to retain; bring its portrait into view for the return.
       if (scene === 'hero') heroScroll.scrollTop = 0
       try {
@@ -161,8 +193,9 @@ export function createSceneTransition({ stage, heroPanel, heroScroll, projectsPa
     settle,
     resize() { if (busy) settle(); else { destination = current; settle() } },
     updateHeroAnchor() { if (!busy && current === 'hero') anchor('hero') },
+    syncHeroDock,
     updateContactAnchor() { if (!busy && current === 'contact') anchor('contact') },
-    dispose() { disposed = true; busy = false; clearTimeout(watchdog); timeline?.kill(); timeline = null },
+    dispose() { disposed = true; busy = false; clearTimeout(watchdog); timeline?.kill(); timeline = null; heroDockTween?.kill(); heroDockTween = null },
   }
 }
 

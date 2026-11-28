@@ -9,7 +9,7 @@ import { Introduction } from '../components/Introduction'
 import { FloatingNavigation } from '../components/FloatingNavigation'
 import { usePreferences } from '../hooks/usePreferences'
 import { ProjectsScene } from './ProjectsScene'
-import { createSceneTransition, SCENE_DURATION } from '../animation/sceneTransition'
+import { createSceneTransition } from '../animation/sceneTransition'
 import type { ContentScene } from '../animation/sceneTransition'
 import type { Scene } from '../components/FloatingNavigation'
 import { bindSceneGestures } from '../animation/sceneGestures'
@@ -39,7 +39,6 @@ export function SceneManager() {
   const skillsPanel = useRef<HTMLElement>(null)
   const contactPanel = useRef<HTMLElement>(null)
   const contactAnchor = useRef<HTMLDivElement>(null)
-  const pendingSkillProject = useRef<string | null>(null)
   const projectsApi = useRef<ProjectsSceneHandle>(null)
   const mascot = useRef<MascotController>(null)
   const reactions = useRef<MascotReactionHandle | null>(null)
@@ -51,7 +50,6 @@ export function SceneManager() {
   const [bloubInNav, setBloubInNav] = useState(false)
   const projectsMain = useRef(true)
   const projectsBusy = useRef(false)
-  const [replay, setReplay] = useState(0)
   const [notice, setNotice] = useState('')
   const [externalProject, setExternalProject] = useState<string | null>(null)
   const preferences = usePreferences()
@@ -63,11 +61,6 @@ export function SceneManager() {
     if (activeRef.current === 'intro') animation.current?.finish()
     return sceneMotion.current?.go(scene) ?? false
   }, [])
-  const openSkillProject = useCallback((id: string) => {
-    if (!projectById.has(id) || projectsBusy.current || sceneMotion.current?.busy) return
-    pendingSkillProject.current = id
-    if (!goTo('projects')) pendingSkillProject.current = null
-  }, [goTo])
   const openProjectFromScene = useCallback((id: string) => {
     if (!projectById.has(id) || projectsBusy.current || sceneMotion.current?.busy) return
     setExternalProject(id)
@@ -88,6 +81,7 @@ export function SceneManager() {
       try { background.current?.settle('hero') } catch { /* Decorative rendering cannot prevent access to the Hero. */ }
       activeRef.current = 'hero'
       setActive('hero')
+      try { sceneMotion.current?.syncHeroDock() } catch { /* The mascot must never block the Hero. */ }
       document.body.style.overflow = originalOverflow
       if (intro.current?.contains(document.activeElement)) {
         requestAnimationFrame(() => document.getElementById('hero-title')?.focus({ preventScroll: true }))
@@ -100,6 +94,8 @@ export function SceneManager() {
           background: background.current!,
           stage: stage.current!, heroPanel: hero.current!, heroScroll: hero.current!.querySelector<HTMLElement>('.hero-grid')!, projectsPanel: projectsPanel.current!, journeyPanel: journeyPanel.current!, skillsPanel: skillsPanel.current!, contactPanel: contactPanel.current!, contactAnchor: contactAnchor.current!, frame: frame.current!, home: homeSlot.current!,
           mascotElement: stage.current!.querySelector<HTMLElement>('.mascot')!, mascot: mascot.current!, reduced: () => reducedRef.current,
+          mobile: () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches,
+          onHeroDock: inNav => setBloubInNav(inNav),
           onStart(scene) {
             reactions.current?.cancel()
             if (activeRef.current === 'journey' && scene === 'projects') projectsApi.current?.showMain()
@@ -108,11 +104,6 @@ export function SceneManager() {
           },
           onComplete(scene) {
             activeRef.current = scene; setActive(scene); setTransitioning(false); setBloubInNav(scene !== 'hero' && scene !== 'contact')
-            if (scene === 'projects' && pendingSkillProject.current) {
-              const id = pendingSkillProject.current
-              pendingSkillProject.current = null
-              if (projectsApi.current?.openProject(id, () => goTo('skills'))) return
-            }
             requestAnimationFrame(() => {
               const heading = scene === 'hero' ? document.getElementById('hero-title') : scene === 'journey' ? document.getElementById('journey-title') : scene === 'skills' ? document.getElementById('skills-title') : scene === 'contact' ? document.getElementById('contact-title') : projectsPanel.current?.querySelector<HTMLElement>('[data-project-view][data-visible="true"] h2')
               heading?.focus({ preventScroll: true })
@@ -121,9 +112,6 @@ export function SceneManager() {
         })
         animation.current = createIntroTimeline({ stage: stage.current!, hero: hero.current!, intro: intro.current!, greeting: greeting.current!, frame: frame.current!, nav: nav.current!, mascot: mascot.current!, reduced: reducedRef.current, onComplete: complete })
         reactions.current = createMascotReactions({ mascot: mascot.current!, reduced: () => reducedRef.current, canReact: () => !sceneMotion.current?.busy && !projectsBusy.current })
-        if (replay > 0 && !reducedRef.current) {
-          try { background.current?.appendTo(animation.current.timeline, 'intro', SCENE_DURATION) } catch { /* Preserve the existing introduction if decoration fails. */ }
-        }
       })
     } catch (error) {
       console.error('Introduction interrompue ; affichage du contenu.', error)
@@ -137,7 +125,11 @@ export function SceneManager() {
       cancelAnimationFrame(resizeFrame)
       resizeFrame = requestAnimationFrame(() => { animation.current?.finish(); sceneMotion.current?.resize() })
     }
-    const trackPortrait = () => { if (introDone) sceneMotion.current?.updateHeroAnchor() }
+    const trackPortrait = () => {
+      if (!introDone) return
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches) sceneMotion.current?.syncHeroDock()
+      else sceneMotion.current?.updateHeroAnchor()
+    }
     const heroElement = heroPanel.current!
     const contactElement = contactPanel.current!
     const trackContact = () => sceneMotion.current?.updateContactAnchor()
@@ -149,6 +141,8 @@ export function SceneManager() {
       for (const child of contactContent.children) contactResize?.observe(child)
     }
     heroElement.addEventListener('scroll', trackPortrait, { passive: true, capture: true })
+    const heroGridEl = heroElement.querySelector<HTMLElement>('.hero-grid')
+    heroGridEl?.addEventListener('scroll', trackPortrait, { passive: true })
     contactElement.addEventListener('scroll', trackContact, { passive: true, capture: true })
     window.addEventListener('resize', resize)
     window.visualViewport?.addEventListener('resize', resize)
@@ -157,6 +151,7 @@ export function SceneManager() {
       unbindGestures()
       cancelAnimationFrame(resizeFrame)
       heroElement.removeEventListener('scroll', trackPortrait, true)
+      heroGridEl?.removeEventListener('scroll', trackPortrait)
       contactElement.removeEventListener('scroll', trackContact, true)
       contactResize?.disconnect()
       window.removeEventListener('resize', resize)
@@ -170,7 +165,7 @@ export function SceneManager() {
       ctx.revert()
       document.body.style.overflow = originalOverflow
     }
-  }, [replay, goTo])
+  }, [goTo])
 
   useEffect(() => {
     reducedRef.current = preferences.reduced
@@ -199,10 +194,9 @@ export function SceneManager() {
     if (sceneMotion.current?.busy || projectsBusy.current) return
     setExternalProject(null)
     setNotice('')
-    if (scene !== 'intro' && scene !== 'hero') goTo(scene)
-    else if (scene === 'hero') skip()
-    else if (preferences.reduced) setNotice('Les animations sont réduites. Réactivez-les pour rejouer l’introduction.')
-    else { activeRef.current = 'intro'; setBloubInNav(false); setActive('intro'); setReplay(v => v + 1) }
+    // The introduction is not replayable: the Home entry always returns to the Hero.
+    if (scene === 'hero' || scene === 'intro') skip()
+    else goTo(scene)
   }
 
   const react = useCallback((reaction: MascotReaction) => { reactions.current?.dispatch(reaction) }, [])
@@ -219,7 +213,7 @@ export function SceneManager() {
       </div>
       <ProjectsScene sceneRef={projectsPanel} apiRef={projectsApi} active={active === 'projects' && !transitioning} reduced={preferences.reduced} onViewChange={viewChanged} onBusyChange={galleryBusy} home={() => goTo('hero')} journey={() => goTo('journey')} />
       <JourneyScene sceneRef={journeyPanel} active={active === 'journey' && !transitioning} visible={active === 'journey'} reduced={preferences.reduced} projects={() => goTo('projects')} skills={() => goTo('skills')} openProject={openProjectFromScene} />
-      <SkillsScene sceneRef={skillsPanel} active={active === 'skills' && !transitioning} visible={active === 'skills'} reduced={preferences.reduced} journey={() => goTo('journey')} contact={() => goTo('contact')} openProject={openSkillProject} />
+      <SkillsScene sceneRef={skillsPanel} active={active === 'skills' && !transitioning} visible={active === 'skills'} reduced={preferences.reduced} journey={() => goTo('journey')} contact={() => goTo('contact')} openProject={openProjectFromScene} projectOpen={!!externalProject} />
       <ContactScene sceneRef={contactPanel} anchorRef={contactAnchor} active={active === 'contact' && !transitioning} visible={active === 'contact'} reduced={preferences.reduced} home={() => goTo('hero')} skills={() => goTo('skills')} onReact={react} />
       {externalProjectData && <ProjectOverlay project={externalProjectData} source={null} reduced={preferences.reduced} onClose={() => setExternalProject(null)} />}
     </main>

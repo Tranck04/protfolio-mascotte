@@ -31,7 +31,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-it('keeps one Bloub through StrictMode, skipping, themes and motion changes', async () => {
+it('keeps one Bloub through StrictMode, skipping and motion changes', async () => {
   await act(() => root.render(<StrictMode><SceneManager /></StrictMode>))
   const bloub = container.querySelector('.mascot')!
   const bodyPath = bloub.querySelector('[data-body]')!
@@ -44,8 +44,6 @@ it('keeps one Bloub through StrictMode, skipping, themes and motion changes', as
   expect(container.querySelector('#hero')!.getAttribute('aria-hidden')).toBe('false')
   const navigation = document.querySelector('nav')!
   expect(navigation.querySelectorAll('button:disabled')).toHaveLength(0)
-  await act(() => navigation.querySelector<HTMLButtonElement>('[aria-label="Activer le thème clair"]')!.click())
-  expect(document.documentElement.dataset.theme).toBe('light')
   await act(() => navigation.querySelector<HTMLButtonElement>('[aria-label="Réduire les animations"]')!.click())
   expect(document.documentElement.dataset.motion).toBe('reduced')
   expect(container.querySelector('.mascot')).toBe(bloub)
@@ -153,25 +151,17 @@ it('immediately exposes the Hero when the system asks for reduced motion', async
   expect(container.querySelector('.mascot')).not.toBeNull()
 })
 
-it('can replay the unchanged introduction after visiting projects without replacing Bloub or the cards', async () => {
+it('exposes neither a theme switch nor an introduction replay in the navigation', async () => {
   localStorage.setItem('portfolio-motion', 'reduced')
   await act(() => root.render(<SceneManager />))
-  const bloub = container.querySelector<HTMLElement>('.mascot')!
-  await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Projets"]')!.click())
-  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Voir le projet Career OS"]')!.click())
-  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Fermer le projet"]')!.click())
-  const card = container.querySelector('.project-card-main')
-  await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Réactiver les animations"]')!.click())
-  await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Introduction"]')!.click())
-  expect(container.querySelector('main')!.dataset.scene).toBe('intro')
-  expect(bloub.style.zIndex).toBe('2')
-  expect(container.querySelector('.mascot')).toBe(bloub)
-  await act(() => container.querySelector<HTMLButtonElement>('.skip-button')!.click())
-  await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Réduire les animations"]')!.click())
-  await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Projets"]')!.click())
-  expect(container.querySelector('main')!.dataset.scene).toBe('projects')
-  expect(container.querySelector('.project-card-main')).toBe(card)
-  expect(container.querySelectorAll('.mascot')).toHaveLength(1)
+  expect(document.querySelector('nav [aria-label="Activer le thème clair"]')).toBeNull()
+  expect(document.querySelector('nav [aria-label="Activer le thème sombre"]')).toBeNull()
+  expect(document.querySelector('nav [aria-label="Introduction"]')).toBeNull()
+  expect(document.querySelectorAll('.active-mark')).toHaveLength(0)
+  expect(document.documentElement.dataset.theme).toBeUndefined()
+  // Five content scenes plus the single motion control.
+  expect(document.querySelectorAll('nav .nav-button')).toHaveLength(6)
+  expect(container.querySelector('main')!.dataset.scene).toBe('hero')
 })
 
 it('navigates to Journey and back with an immobile, persistent Bloub and retained project scroll', async () => {
@@ -225,7 +215,7 @@ it('navigates Journey to Skills and back while preserving the journey selection,
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
   expect(container.querySelector('main')!.dataset.scene).toBe('skills')
   expect(document.querySelector('nav [aria-label="Compétences"]')!.getAttribute('aria-current')).toBe('step')
-  expect(container.querySelector('#skill-domain-title')!.textContent).toBe('Frontend.')
+  expect(container.querySelector('#skill-domain-title')!.textContent).toBe('Développement backend.')
   expect(container.querySelector('.mascot')).toBe(bloub)
   expect(bloub.style.transform).toBe(transform)
   await act(() => container.querySelector<HTMLButtonElement>('[data-skill-control="data"]')!.click())
@@ -234,7 +224,7 @@ it('navigates Journey to Skills and back while preserving the journey selection,
   expect(container.querySelector('#journey-panel-title')!.textContent).toBe('Master en Génie Logiciel')
   expect(journey.scrollTop).toBe(187)
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
-  expect(container.querySelector('#skill-domain-title')!.textContent).toBe('Data.')
+  expect(container.querySelector('#skill-domain-title')!.textContent).toBe('Données & analyse.')
   expect(container.querySelectorAll('.mascot')).toHaveLength(1)
   expect(document.querySelector<HTMLButtonElement>('nav [aria-label="Contact"]')!.disabled).toBe(false)
 })
@@ -245,44 +235,46 @@ it('opens the existing project overlay from Skills and returns to the committed 
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
   const bloub = container.querySelector('.mascot')
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Consulter Noven depuis les compétences"]')!.click())
-  expect(container.querySelector('main')!.dataset.scene).toBe('projects')
+  // The study opens directly above Skills: no detour through the Projects scene.
+  expect(container.querySelector('main')!.dataset.scene).toBe('skills')
   expect(container.querySelectorAll('.project-overlay [role="dialog"]')).toHaveLength(1)
   expect(container.querySelector('#project-detail-title')!.textContent).toBe('Noven.')
-  expect(document.querySelector('nav [aria-label="Projets"]')!.getAttribute('aria-current')).toBe('step')
+  expect(document.querySelector('nav [aria-label="Compétences"]')!.getAttribute('aria-current')).toBe('step')
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Fermer le projet"]')!.click())
   expect(container.querySelector('main')!.dataset.scene).toBe('skills')
-  expect(container.querySelector('[role="dialog"]')).toBeNull()
-  expect(container.querySelector<HTMLButtonElement>('[data-skill-control="frontend"]')!.getAttribute('aria-pressed')).toBe('true')
+  expect(container.querySelector('.project-overlay')).toBeNull()
+  expect(container.querySelector<HTMLButtonElement>('[data-skill-control="backend"]')!.getAttribute('aria-pressed')).toBe('true')
   expect(container.querySelector('.mascot')).toBe(bloub)
 })
 
-it('resolves a secondary project through the same overlay and releases the scene lock on return', async () => {
+it('resolves a secondary project directly above Skills and keeps scene navigation available on return', async () => {
   localStorage.setItem('portfolio-motion', 'reduced')
   await act(() => root.render(<SceneManager />))
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
-  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Consulter L° Animations depuis les compétences"]')!.click())
-  expect(container.querySelector('.projects-views')!.getAttribute('data-projects-view')).toBe('archive')
-  expect(container.querySelector('#project-detail-title')!.textContent).toBe('L° Animations.')
+  await act(() => container.querySelector<HTMLButtonElement>('[data-skill-control="devops"]')!.click())
+  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Consulter Migration AWS depuis les compétences"]')!.click())
+  expect(container.querySelector('main')!.dataset.scene).toBe('skills')
+  expect(container.querySelector('#project-detail-title')!.textContent).toBe('Migration AWS.')
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Fermer le projet"]')!.click())
   expect(container.querySelector('main')!.dataset.scene).toBe('skills')
+  expect(container.querySelector<HTMLButtonElement>('[data-skill-control="devops"]')!.getAttribute('aria-pressed')).toBe('true')
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Parcours"]')!.click())
   expect(container.querySelector('main')!.dataset.scene).toBe('journey')
 })
 
-it('opens a requested project after an interrupted motion transition has settled', async () => {
+it('opens the project directly from Skills without leaving the scene after motion changes', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   localStorage.setItem('portfolio-motion', 'reduced')
   await act(() => root.render(<SceneManager />))
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
   await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Réactiver les animations"]')!.click())
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Consulter Noven depuis les compétences"]')!.click())
-  expect(container.querySelector('main')!.dataset.transitioning).toBe('true')
-  expect(container.querySelector('[role="dialog"]')).toBeNull()
-  await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Réduire les animations"]')!.click())
   expect(container.querySelector('main')!.dataset.transitioning).toBe('false')
+  expect(container.querySelector('main')!.dataset.scene).toBe('skills')
   expect(container.querySelector('#project-detail-title')!.textContent).toBe('Noven.')
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Fermer le projet"]')!.click())
   expect(container.querySelector('main')!.dataset.scene).toBe('skills')
+  expect(container.querySelector('.project-overlay')).toBeNull()
   expect(error).not.toHaveBeenCalled()
 })
 
@@ -356,7 +348,7 @@ it('keeps headers and footers outside the central scrollers, including the cente
   expect(container.querySelector('.hero-grid')!.hasAttribute('data-scroll-region')).toBe(true)
 })
 
-it('keeps one decorative background across all scenes, themes and project overlays', async () => {
+it('keeps one decorative background across all scenes and project overlays', async () => {
   localStorage.setItem('portfolio-motion', 'reduced')
   await act(() => root.render(<StrictMode><SceneManager /></StrictMode>))
   const background = container.querySelector('.morphing-background')!
@@ -370,7 +362,6 @@ it('keeps one decorative background across all scenes, themes and project overla
     expect(path.getAttribute('d')).toBe(backgroundPath(backgroundShapes[shape]))
     expect(container.querySelector('.mascot')).toBe(bloub)
   }
-  await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Activer le thème clair"]')!.click())
   await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Projets"]')!.click())
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Voir le projet Career OS"]')!.click())
   expect(container.querySelector('[role="dialog"]')).not.toBeNull()
@@ -381,17 +372,14 @@ it('keeps one decorative background across all scenes, themes and project overla
   expect(background.getAttribute('aria-hidden')).toBe('true')
 })
 
-it('retains the background when replaying the introduction and settles its circle when skipped', async () => {
-  localStorage.setItem('portfolio-motion', 'reduced')
+it('retains the background and settles its circle when the introduction is skipped', async () => {
   await act(() => root.render(<SceneManager />))
   const background = container.querySelector('.morphing-background')!
   const path = background.querySelector('[data-background-contour]')!
-  await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Compétences"]')!.click())
-  expect(path.getAttribute('d')).toBe(backgroundPath(backgroundShapes.hexagon))
-  await act(() => document.querySelector<HTMLButtonElement>('[aria-label="Réactiver les animations"]')!.click())
-  await act(() => document.querySelector<HTMLButtonElement>('nav [aria-label="Introduction"]')!.click())
-  expect(container.querySelector('.morphing-background')).toBe(background)
+  expect(path.getAttribute('d')).toBe(backgroundPath(backgroundShapes.circle))
   await act(() => container.querySelector<HTMLButtonElement>('.skip-button')!.click())
+  expect(container.querySelector('main')!.dataset.scene).toBe('hero')
+  expect(container.querySelector('.morphing-background')).toBe(background)
   expect(path.getAttribute('d')).toBe(backgroundPath(backgroundShapes.circle))
 })
 

@@ -27,6 +27,16 @@ export function SkillLevelLegend({ active }: { active: boolean }) {
       const top = (view?.offsetTop ?? 0) + 16
       const vw = view?.width || document.documentElement.clientWidth || window.innerWidth
       const vh = view?.height || document.documentElement.clientHeight || window.innerHeight
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches) {
+        // Small screens: a centred, readable sheet rather than the radar-avoiding gutters.
+        const width = Math.min(340, vw - 32)
+        const maxHeight = Math.min(430, vh - 32)
+        const height = Math.min(panel.current.scrollHeight || maxHeight, maxHeight)
+        const x = left + Math.max(0, (vw - 32 - width) / 2)
+        const y = top + Math.max(0, (vh - 32 - height) / 2)
+        Object.assign(panel.current.style, { position: 'fixed', width: `${width}px`, maxHeight: `${maxHeight}px`, left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' })
+        return
+      }
       const nav = document.querySelector('.floating-nav')?.getBoundingClientRect()
       const right = nav && nav.height > nav.width ? nav.left - 16 : left + vw - 32
       const bottom = nav && nav.width > nav.height ? nav.top - 16 : top + vh - 32

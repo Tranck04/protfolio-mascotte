@@ -23,11 +23,6 @@
 /* Only viewport surfaces become transparent. Cards, inputs, popovers and overlays retain their surfaces. */
 .stage .projects-panel, .stage .project-view,
 .stage .journey-panel, .stage .skills-panel, .stage .contact-panel { background: transparent; }
-:root[data-theme='light'] .morphing-background {
-  --background-stroke: color-mix(in srgb, var(--accent) 12%, transparent);
-  --background-halo-opacity: .035;
-  --background-surface-opacity: .018;
-}
 @media (max-width: 760px) {
   .morphing-background { --background-halo-opacity: .04; }
   .background-echo { opacity: .3; }

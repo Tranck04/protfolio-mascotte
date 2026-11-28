@@ -47,7 +47,9 @@ export function ProjectOverlay({ project, source, reduced, onClose }: {
   }
 
   useLayoutEffect(() => {
-    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    // Capture the opener only once: StrictMode re-runs this effect, and the
+    // second run would otherwise record the overlay's own close button.
+    if (restoreRef.current === null) restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const panel = panelRef.current
     const backdrop = backdropRef.current
     if (!panel || !backdrop) return

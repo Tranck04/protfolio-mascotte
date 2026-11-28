@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { SkillDomain } from '../../data/skills'
 
 export function useSkillSelection(domains: readonly SkillDomain[]) {
-  const [selectedId, setSelectedId] = useState(domains.find(domain => domain.id === 'frontend')?.id ?? domains[0]?.id)
+  const [selectedId, setSelectedId] = useState(domains.find(domain => domain.id === 'backend')?.id ?? domains[0]?.id)
   const [previewId, setPreviewId] = useState<string | null>(null)
   const selected = domains.find(domain => domain.id === selectedId) ?? domains[0]
   const displayed = domains.find(domain => domain.id === previewId) ?? selected

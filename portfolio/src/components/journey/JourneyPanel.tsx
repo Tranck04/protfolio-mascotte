@@ -9,8 +9,11 @@ const icons = { education: GraduationCap, experience: BriefcaseBusiness, certifi
 /** Permanent editorial detail panel for the active journey milestone. */
 export function JourneyPanel({ entry, reduced, openProject }: { entry: JourneyEntry; reduced: boolean; openProject: (id: string) => void }) {
   const Icon = icons[entry.category]
+  const root = useRef<HTMLElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const mounted = useRef(false)
+  // Each entry starts at the top of its own content.
+  useLayoutEffect(() => { if (root.current) root.current.scrollTop = 0 }, [entry.id])
   useLayoutEffect(() => {
     if (!mounted.current) { mounted.current = true; return }
     if (reduced || !inner.current) return
@@ -19,7 +22,7 @@ export function JourneyPanel({ entry, reduced, openProject }: { entry: JourneyEn
   }, [entry.id, reduced])
   const validLink = entry.link && /^https?:\/\//.test(entry.link)
   const tags = [...(entry.technologies ?? []), ...(entry.skills ?? [])]
-  return <aside className={`journey-detail category-${entry.category}`} id="journey-detail-panel" role="region" aria-labelledby="journey-panel-title" data-scroll-region="">
+  return <aside ref={root} className={`journey-detail category-${entry.category}`} id="journey-detail-panel" role="region" aria-labelledby="journey-panel-title" data-scroll-region="">
     <div className="journey-detail-inner" ref={inner}>
       <p className="journey-detail-category"><Icon size={14} strokeWidth={1.6} aria-hidden="true" /> {journeyCategories[entry.category].shortLabel}</p>
       <h3 id="journey-panel-title">{entry.title}</h3>

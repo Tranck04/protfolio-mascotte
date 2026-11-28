@@ -86,7 +86,6 @@ h1:focus { outline: none; }
 .nav-button:hover:not(:disabled) { color: var(--accent); background: var(--surface); }
 .nav-button.is-active { color: var(--color-ink); background: var(--color-signal); }
 .nav-button.is-active:hover { color: var(--color-ink); background: var(--color-signal); }
-.active-mark { display: none; position: absolute; right: -15px; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }.is-active .active-mark { display: block; }
 .nav-divider { height: 1px; width: 21px; background: var(--line); margin: 10px 0; }
 .tooltip { visibility: hidden; opacity: 0; position: absolute; right: 53px; top: 50%; transform: translateY(-50%); font-size: 11px; white-space: nowrap; padding: 10px 14px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; color: var(--fg); pointer-events: none; transition: opacity .15s; }.tooltip small { display: block; margin-top: 4px; font-size: 9px; color: var(--secondary); }
 .nav-item:hover .tooltip, .nav-item:focus-within .tooltip { visibility: visible; opacity: 1; }
@@ -106,7 +105,7 @@ h1:focus { outline: none; }
   .portrait-wrap { max-width: 420px; width: 90%; align-self: center; margin: 0; }.portrait-frame { aspect-ratio: .88; }.portrait-bottom { padding: 16px 12px; }.portrait-note { bottom: -32px; }
   .portrait-socials { gap: 5px; }.portrait-social { width: 30px; height: 30px; }.portrait-social svg { width: 14px; height: 14px; }
   .hero-bottom { font-size: 8px; letter-spacing: .6px; }.welcome { font-size: 12px; }.welcome > span { margin-left: 5px; }
-  .floating-nav { right: auto; left: 50%; top: auto; bottom: max(13px, env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; padding: 7px 9px; border-radius: 40px; }.scene-links, .nav-settings { flex-direction: row; gap: 0; }.nav-button { width: 36px; height: 36px; }.nav-button > svg { width: 16px; height: 16px; }.nav-divider { width: 1px; height: 21px; margin: 0 7px; }.active-mark { right: auto; bottom: -13px; }.is-active .active-mark { display: none; }
+  .floating-nav { right: auto; left: 50%; top: auto; bottom: max(13px, env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; padding: 7px 9px; border-radius: 40px; }.scene-links, .nav-settings { flex-direction: row; gap: 0; }.nav-button { width: 36px; height: 36px; }.nav-button > svg { width: 16px; height: 16px; }.nav-divider { width: 1px; height: 21px; margin: 0 7px; }
   .tooltip { right: auto; left: 50%; top: auto; bottom: 50px; transform: translateX(-50%); }.nav-settings .nav-item:last-child .tooltip { left: auto; right: -5px; transform: none; }
   .intro-eyebrow { left: 26px; top: 34px; }.greeting { left: 56%; font-size: clamp(54px, 16vw, 112px); }.intro-footer { left: 26px; right: 26px; bottom: 112px; }.intro-caption { font-size: 8px; letter-spacing: .3px; }.skip-button { gap: 10px; font-size: 9px; }.mascot { width: clamp(70px, 17vw, 110px); }.notice { bottom: 85px; }
 }

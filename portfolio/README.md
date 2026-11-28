@@ -1,6 +1,6 @@
 # Portfolio — Sprints 01 à 06
 
-React · TypeScript · Vite · GSAP · SVG · Lucide React. Interface française, thème sombre initial, thème clair et préférence de mouvement persistés localement. L’application fonctionne localement sans serveur applicatif. Le lien email ouvre directement la messagerie du visiteur ; la copie de l’adresse offre une autre option.
+React · TypeScript · Vite · GSAP · SVG · Lucide React. Interface française exclusivement sombre, préférence de mouvement réduit persistée localement. L’application fonctionne localement sans serveur applicatif. Le lien email ouvre directement la messagerie du visiteur ; la copie de l’adresse offre une autre option.
 
 ## Lancer
 
@@ -44,12 +44,12 @@ npm run preview
 - `src/hooks/useCopyEmail.ts` : copie dans le presse-papiers, confirmation après réussite et alternative manuelle.
 - `src/config/contact.ts`, `.env.example` : coordonnées publiques centralisées.
 - `src/animation/contactTravel.ts`, `contactAnimations.ts`, `src/styles/contact.css` : géométrie mesurée, entrée discrète des actions et responsive.
-- `src/components/background/MorphingBackground.tsx`, `backgroundShapes.ts`, `backgroundAnimations.ts`, `src/styles/background.css` : fond SVG unique, silhouettes compatibles, composition relative au viewport, morphing dans la timeline des scènes et thèmes.
+- `src/components/background/MorphingBackground.tsx`, `backgroundShapes.ts`, `backgroundAnimations.ts`, `src/styles/background.css` : fond SVG unique, silhouettes compatibles, composition relative au viewport, morphing dans la timeline des scènes.
 - `src/data/projects.ts` : modèle typé et catalogue modifiable, quatre projets principaux, trois secondaires, échange de deux identités.
-- `src/hooks/usePreferences.ts` : thèmes, stockage tolérant aux erreurs et prise en compte des changements système de mouvement réduit.
-- `src/styles/tokens.css`, `global.css`, `projects.css` : palette et thèmes existants, scènes viewport, galeries et responsive.
+- `src/hooks/usePreferences.ts` : préférence de mouvement persistée, stockage tolérant aux erreurs et prise en compte des changements système.
+- `src/styles/tokens.css`, `global.css`, `projects.css` : palette sombre unique, scènes viewport, galeries et responsive.
 - `src/animation/introTimeline.test.ts` : tests du morph, du lien angle/distance, du masque lié à la position, du wink, de la synchronisation, du saut et du mouvement réduit.
-- `src/scenes/SceneManager.test.tsx` : intégration React sous StrictMode, instance persistante, thèmes, navigation désactivée et préférence système.
+- `src/scenes/SceneManager.test.tsx` : intégration React sous StrictMode, instance persistante, navigation désactivée, thème sombre unique et préférence système.
 - `public/licenses/bloub-MIT.txt`, `THIRD_PARTY_NOTICES.md` : licence et provenance.
 - `index.html`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, `package.json` et verrou npm : configuration.
 
@@ -123,15 +123,15 @@ La vérification visuelle de 1920 × 1080, 1366 × 768, 1280 × 720, 390 × 844 
 
 ## Fond contextuel — Sprint 06
 
-Une seule instance de `MorphingBackground` reste montée dans le gestionnaire de scènes, y compris pendant la relecture de l’introduction, les changements de thème et l’ouverture des projets. La couleur de base reste celle des tokens existants. Les grandes formes débordent volontairement aux coins supérieur droit et inférieur gauche ; un dégradé radial fournit un halo diffus sans filtre de flou. La composition contient un seul contour source et deux références SVG `use`, plutôt que deux moteurs ou des fonds par scène.
+Une seule instance de `MorphingBackground` reste montée dans le gestionnaire de scènes, y compris pendant l’introduction et l’ouverture des projets. La couleur de base reste celle des tokens existants. Les grandes formes débordent volontairement aux coins supérieur droit et inférieur gauche ; un dégradé radial fournit un halo diffus sans filtre de flou. La composition contient un seul contour source et deux références SVG `use`, plutôt que deux moteurs ou des fonds par scène.
 
 `sceneBackgrounds` centralise les destinations : Introduction/Hero → cercle, Projets → squircle, Parcours → triangle arrondi, Compétences → hexagone, Contact → forme organique à lobes. Ce système ne dépend pas du composant ou du moteur de Bloub. Le contenu des scènes et les animations contextuelles de la mascotte présentes avant ce sprint sont conservés.
 
 Les silhouettes sont échantillonnées sur les mêmes **48 rayons**, dans le même sens et avec les mêmes repères angulaires. Chaque point est interpolé entre le contour courant et celui de destination. Des tangentes Catmull–Rom produisent un chemin SVG fermé de 48 segments cubiques continus ; un léger lissage des rayons adoucit les coins des polygones. C’est le `d` du même chemin qui évolue, sans fondu entre silhouettes ni plugin de morphing supplémentaire.
 
-`createBackgroundController.appendTo` ajoute son tween à la timeline verticale existante : départ à **10 %**, fin à **85 %** des 1,1 seconde de transition. Les déplacements des scènes et de Bloub conservent leur horloge et leur timing. Une navigation directe interpole immédiatement vers la géométrie demandée, sans parcourir les autres formes. La finalisation, l’interruption, le redimensionnement ou le passage en mouvement réduit appliquent la destination active et annulent les écritures obsolètes. La relecture de l’introduction utilise son horloge existante pour revenir au cercle ; passer l’introduction fixe directement cette géométrie.
+`createBackgroundController.appendTo` ajoute son tween à la timeline verticale existante : départ à **10 %**, fin à **85 %** des 1,1 seconde de transition. Les déplacements des scènes et de Bloub conservent leur horloge et leur timing. Une navigation directe interpole immédiatement vers la géométrie demandée, sans parcourir les autres formes. La finalisation, l’interruption, le redimensionnement ou le passage en mouvement réduit appliquent la destination active et annulent les écritures obsolètes. L’introduction utilise son horloge existante pour revenir au cercle ; la passer fixe directement cette géométrie.
 
-Le fond n’a aucun ticker et reste statique entre les navigations. `ResizeObserver`, avec un listener `resize` de secours, mesure le viewport SVG et recalcule sa composition. Le `viewBox` suit ces dimensions réelles, ce qui préserve les proportions des formes en portrait comme en paysage. Sur mobile, les formes et le halo sont réduits et les contours secondaires atténués. Les thèmes partagent le même moteur et adaptent seulement leurs opacités et couleurs avec les variables CSS.
+Le fond n’a aucun ticker et reste statique entre les navigations. `ResizeObserver`, avec un listener `resize` de secours, mesure le viewport SVG et recalcule sa composition. Le `viewBox` suit ces dimensions réelles, ce qui préserve les proportions des formes en portrait comme en paysage. Sur mobile, les formes et le halo sont réduits et les contours secondaires atténués. Les opacités et couleurs proviennent des variables CSS sombres uniques.
 
 Le fond est décoratif (`aria-hidden`, `focusable="false"`, `pointer-events: none`) et placé au niveau zéro. Les surfaces générales des scènes et des vues de galerie deviennent transparentes ; les cartes, le portrait, les panneaux, le formulaire et les overlays conservent leur fond opaque et leurs couches existantes. Aucun nouveau filtre coûteux ni animation perpétuelle n’est ajouté. Les listeners, observers et tweens sont nettoyés au démontage.
 

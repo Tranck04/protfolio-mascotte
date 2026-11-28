@@ -14,12 +14,3 @@
   --font-mono: 'Consolas', 'SFMono-Regular', monospace;
   color-scheme: dark;
 }
-:root[data-theme='light'] {
-  --bg: var(--color-paper);
-  --fg: var(--color-ink);
-  --accent: color-mix(in srgb, var(--color-signal-dark) 70%, var(--color-ink));
-  --line: color-mix(in srgb, var(--color-ink) 18%, transparent);
-  --surface: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
-  --secondary: color-mix(in srgb, var(--color-ink) 65%, var(--color-paper));
-  color-scheme: light;
-}

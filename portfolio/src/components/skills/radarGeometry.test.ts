@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { polygonPoints, RADAR, radarPoint, radarRing, radarValues } from './radarGeometry'
 
-it('places five equally spaced axes with Frontend at the top', () => {
+it('places five equally spaced axes with the first domain at the top', () => {
   const axes = Array.from({ length: 5 }, (_, index) => radarPoint(index, 5, RADAR.radius))
   expect(axes[0].x).toBeCloseTo(RADAR.cx)
   expect(axes[0].y).toBeCloseTo(RADAR.cy - RADAR.radius)
