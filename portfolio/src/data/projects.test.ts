@@ -99,17 +99,265 @@ describe('central project catalogue', () => {
     expect(careerOs?.links).toBeUndefined()
   })
 
-  it('does not fabricate case-study content for the other six projects', () => {
-    for (const project of projects.filter(project => project.id !== 'noven' && project.id !== 'projecthub' && project.id !== 'lifehub' && project.id !== 'career-os')) {
-      expect(project.description).toBeUndefined()
-      expect(project.problem).toBeUndefined()
-      expect(project.solution).toBeUndefined()
-      expect(project.features).toBeUndefined()
-      expect(project.architecture).toBeUndefined()
-      expect(project.contribution).toBeUndefined()
-      expect(project.challenges).toBeUndefined()
-      expect(project.achievements).toBeUndefined()
-      expect(project.nextSteps).toBeUndefined()
+  it('documents L° Animations as a secondary study without overstating its maturity', () => {
+    const study = projectById.get('l-animations')
+    expect(study?.featured).toBe(false)
+    expect(study?.category).toBe("Moteur d'animation SVG et bibliothèque de composants")
+    expect(study?.status).toBe('Bibliothèque en développement')
+    expect(study?.signature).toBe('Donner du mouvement à une identité, sans sacrifier la maîtrise technique.')
+    expect(study?.description).toBeTruthy()
+    expect(study?.problem).toBeTruthy()
+    expect(study?.solution).toBeTruthy()
+    expect(study?.features).toHaveLength(8)
+    expect(study?.architecture).toBeTruthy()
+    // The open-source reference must remain explicit.
+    expect(study?.contribution).toContain('Bloub')
+    expect(study?.challenges).toHaveLength(4)
+    expect(study?.achievements).toBeTruthy()
+    expect(study?.nextSteps).toHaveLength(4)
+    expect(study?.technologies).toEqual(['TypeScript', 'Vue 3', 'SVG', 'Vite', 'Vitest'])
+    expect(study?.links?.github).toBe('https://github.com/Tranck04/L0-animations')
+    expect(study?.githubPublic).toBe(true)
+    expect(study?.cover).toBeTruthy()
+    expect(study?.gallery).toHaveLength(2)
+    // No publication, deployment or adoption claim.
+    const prospects = [...(study?.nextSteps ?? []), study?.achievements ?? ''].join(' ')
+    expect(prospects).not.toMatch(/publi(é|cation)|npm|production|déploy|adoption/i)
+  })
+
+  it('documents BookNest as a secondary Django study with prudent data claims', () => {
+    const study = projectById.get('booknest')
+    expect(study?.featured).toBe(false)
+    expect(study?.category).toBe('Application web de gestion de bibliothèque personnelle')
+    expect(study?.status).toBe('Projet académique développé')
+    expect(study?.signature).toBe('Un catalogue partagé, des parcours de lecture personnels.')
+    expect(study?.description).toBeTruthy()
+    expect(study?.problem).toBeTruthy()
+    // The shared catalogue and the personal reading record stay distinct.
+    expect(study?.solution).toContain('modèle Book')
+    expect(study?.solution).toContain('modèle UserBook')
+    expect(study?.solution).toMatch(/catalogue commun/)
+    expect(study?.features).toHaveLength(8)
+    expect(study?.architecture).toContain('Django')
+    expect(study?.architecture).toContain('Book porte les données du catalogue')
+    expect(study?.architecture).toContain('UserBook les données personnelles')
+    expect(study?.contribution).toBeTruthy()
+    expect(study?.challenges).toHaveLength(4)
+    expect(study?.achievements).toBeTruthy()
+    expect(study?.nextSteps).toHaveLength(4)
+    expect(study?.technologies).toEqual(['Python', 'Django', 'PostgreSQL', 'SQLite', 'HTML/CSS', 'Railway'])
+    expect(study?.links?.github).toBe('https://github.com/Tranck04/django-booknest-tracy-franck-mukendi')
+    expect(study?.githubPublic).toBe(true)
+    // No unverified deployment link, and no application screenshot in the source repository.
+    expect(study?.links?.website).toBeUndefined()
+    expect(study?.links?.demo).toBeUndefined()
+    expect(study?.gallery).toBeUndefined()
+    expect(study?.cover).toBeUndefined()
+    // The dataset volume stays a dataset claim, never a populated catalogue.
+    expect(study?.achievements).toMatch(/271 000/)
+    expect(study?.achievements).toMatch(/n'est pas vérifié/)
+    // The suite is mentioned as existing, never as a passing count.
+    expect(study?.achievements).not.toMatch(/48 tests|tests? réussis/i)
+  })
+
+  it('documents PlayZone as a collaborative hackathon prototype without exposing the private repository', () => {
+    const study = projectById.get('playzone')
+    expect(study?.featured).toBe(false)
+    expect(study?.githubPublic).toBe(false)
+    expect(study?.category).toBe('Plateforme de mise en relation sportive')
+    expect(study?.status).toBe('Prototype collaboratif de hackathon')
+    expect(study?.signature).toBe('Réunir les acteurs du sport au sein d’un même écosystème numérique.')
+    expect(study?.team).toBe('7 participants, dont 4 développeurs')
+    expect(study?.summary?.length ?? 0).toBeLessThanOrEqual(140)
+    expect(study?.description).toBeTruthy()
+    expect(study?.problem).toBeTruthy()
+    expect(study?.solution).toContain('API Gateway')
+    expect(study?.features).toHaveLength(8)
+    expect(study?.architecture).toContain('FastAPI')
+    expect(study?.architecture).toContain('Laravel')
+    // Gateway responsibilities and hackathon concessions stay explicit.
+    expect(study?.architecture).toMatch(/validation des jetons JWT/)
+    expect(study?.architecture).toMatch(/CORS/)
+    expect(study?.architecture).toMatch(/hackathon/)
+    // Personal role and module ownership.
+    expect(study?.contribution).toContain('API Gateway')
+    expect(study?.contribution).toContain('Tournois & Administration')
+    expect(study?.contribution).toContain('sept participants')
+    expect(study?.contribution).toMatch(/autres membres de l'équipe/)
+    expect(study?.challenges).toHaveLength(4)
+    expect(study?.achievements).toContain('prototype de hackathon')
+    expect(study?.nextSteps).toHaveLength(5)
+    expect(study?.technologies).toEqual(['React', 'Python', 'FastAPI', 'API REST', 'JWT', 'SQLite', 'Laravel'])
+    expect(study?.links?.github).toBe('https://github.com/Tranck04/playzone')
+    // Nothing public is advertised for a private repository.
+    expect(study?.links?.website).toBeUndefined()
+    expect(study?.links?.demo).toBeUndefined()
+    expect(study?.gallery).toBeUndefined()
+    // The other team members' modules are never claimed as personal deliveries.
+    expect(study?.contribution).not.toMatch(/j'ai (développé|réalisé) (les |le )?(sessions|terrains|réservations)/i)
+    // No invented traction.
+    expect(study?.achievements).not.toMatch(/\d+\s*(utilisateurs|clients|%|€)/i)
+  })
+
+  it('documents MTC ERP as a Base44-derived prototype without backend claims', () => {
+    const study = projectById.get('mtc-erp')
+    expect(study?.featured).toBe(false)
+    expect(study?.githubPublic).toBe(false)
+    expect(study?.category).toBe("ERP modulaire et gestion d'entreprise")
+    expect(study?.status).toBe('Prototype interactif développé')
+    expect(study?.signature).toBe('De la gestion par modules à la coordination des opérations métier.')
+    expect(study?.summary?.length ?? 0).toBeLessThanOrEqual(160)
+    // The MTC Manager name and the Base44 origin are explicit.
+    expect(study?.description).toContain('MTC Manager')
+    expect(study?.description).toContain('Base44')
+    expect(study?.description).toMatch(/présentée à un cadre de MTC/)
+    expect(study?.problem).toBeTruthy()
+    expect(study?.solution).toMatch(/tableaux de bord configurés selon les rôles/)
+    expect(study?.features).toHaveLength(8)
+    expect(study?.architecture).toMatch(/React et Vite/)
+    expect(study?.architecture).toMatch(/Tailwind CSS/)
+    expect(study?.architecture).toMatch(/Radix UI/)
+    expect(study?.architecture).toMatch(/Recharts/)
+    // Simulated data and local authentication stay explicit.
+    expect(study?.architecture).toMatch(/données simulées/)
+    expect(study?.architecture).toMatch(/authentification est locale et simulée/)
+    expect(study?.architecture).toMatch(/ne constitue pas une base de données persistante/)
+    expect(study?.architecture).toMatch(/permissions d'interface/)
+    // Personal evolution after the MTC presentation.
+    expect(study?.contribution).toContain('Base44')
+    expect(study?.contribution).toMatch(/cadre de MTC/)
+    expect(study?.contribution).toMatch(/tableaux de bord selon les rôles/)
+    expect(study?.challenges).toHaveLength(4)
+    expect(study?.achievements).toContain('prototype interactif')
+    expect(study?.nextSteps).toHaveLength(5)
+    expect(study?.technologies).toEqual(['React', 'JavaScript', 'Vite', 'Tailwind CSS', 'Radix UI', 'Recharts', 'Base44'])
+    expect(study?.links?.github).toBe('https://github.com/Tranck04/MTC_ERP')
+    // No backend, deployment, commercial or credential claim.
+    expect(study?.technologies).not.toContain('Node.js')
+    expect(study?.achievements).not.toMatch(/contrat|utilisateurs actifs|gain de productivité|déployé/i)
+    expect(study?.links?.website).toBeUndefined()
+    expect(study?.links?.demo).toBeUndefined()
+    expect(study?.gallery).toBeUndefined()
+    expect(JSON.stringify(study)).not.toMatch(/password|mot de passe|@mtc\.cd/)
+  })
+
+  it('documents Migration AWS as an academic design study without deployment claims', () => {
+    const study = projectById.get('migration-aws')
+    expect(study?.featured).toBe(false)
+    expect(study?.title).toMatch(/Migration AWS .* ULC-ICAM/)
+    expect(study?.category).toBe('Architecture cloud et stratégie de migration')
+    expect(study?.status).toMatch(/Étude de conception et de planification/)
+    expect(study?.signature).toMatch(/inventaire du parc/)
+    expect(study?.summary?.length ?? 0).toBeLessThanOrEqual(170)
+    // The academic context and the supervisor are explicit.
+    expect(study?.description).toContain('Université Loyola du Congo')
+    expect(study?.description).toContain('Faculté d’Ingénierie')
+    expect(study?.description).toContain('MUYUBO')
+    expect(study?.description).toMatch(/pas un récit de migration/)
+    expect(study?.problem).toMatch(/vingt-neuf/)
+    expect(study?.problem).toContain('Active Directory')
+    expect(study?.solution).toMatch(/six couches/)
+    expect(study?.solution).toMatch(/calculateur tarifaire/)
+    expect(study?.features).toHaveLength(6)
+    expect(study?.featuresSectionLabel).toBeTruthy()
+    // The six target layers and the auxiliary services are actually described.
+    expect(study?.architecture).toContain('Couche 1')
+    expect(study?.architecture).toContain('Couche 6')
+    expect(study?.architecture).toContain('Route 53')
+    expect(study?.architecture).toContain('Directory Service')
+    expect(study?.architecture).toContain('CloudWatch')
+    expect(study?.architecture).toContain('FSx')
+    expect(study?.architecture).toContain('WorkSpaces')
+    expect(study?.architecture).toContain('Redshift')
+    expect(study?.architecture).toContain('Glue')
+    // Services that cannot leave the campus stay explicitly outside the cloud scope.
+    expect(study?.architecture).toMatch(/restent explicitement hors du périmètre cloud/)
+    expect(study?.contribution).toContain('MUYUBO')
+    expect(study?.challenges).toHaveLength(4)
+    // The 2024 estimates are quoted as estimates, never as invoices.
+    expect(study?.achievements).toMatch(/2\s?992,37/)
+    expect(study?.achievements).toMatch(/2\s?144,615/)
+    expect(study?.achievements).toMatch(/847,755/)
+    expect(study?.achievements).toMatch(/estimation/i)
+    expect(study?.achievements).toMatch(/aucune facture réelle/)
+    // The six-phase calendar is presented as a plan, not as executed work.
+    expect(study?.achievements).toMatch(/aucune phase n’a été exécutée/)
+    expect(study?.nextSteps).toHaveLength(6)
+    expect(study?.technologies).toEqual([
+      'Amazon Web Services',
+      'Amazon EC2',
+      'Amazon RDS',
+      'Amazon S3',
+      'AWS Directory Service',
+      'Amazon Route 53',
+      'Amazon CloudWatch',
+      'Amazon FSx',
+    ])
+    // No deployment, benchmark or commercial claim.
+    expect(JSON.stringify(study)).not.toMatch(/a été (déployé|migré|réalisé en production)/i)
+    expect(study?.achievements).not.toMatch(/en production depuis|utilisé par \d+/i)
+    expect(study?.links).toBeUndefined()
+    expect(study?.gallery).toBeUndefined()
+    expect(study?.architectureDiagram).toBeUndefined()
+  })
+
+  it('documents NyumbArt as a collaborative prototype without overstating its maturity', () => {
+    const study = projectById.get('nyumbart')
+    expect(study?.featured).toBe(false)
+    expect(study?.title).toBe('NyumbArt')
+    expect(study?.category).toBe('Galerie d’art numérique')
+    expect(study?.status).toBe('Prototype web collaboratif — Google Solution Challenge 2023')
+    expect(study?.signature).toBe('Offrir aux artistes locaux une vitrine ouverte sur le monde.')
+    expect(study?.summary?.length ?? 0).toBeLessThanOrEqual(160)
+    // The social objective and the challenge context are stated.
+    expect(study?.description).toContain('Google Solution Challenge 2023')
+    expect(study?.description).toMatch(/visibilité des artistes locaux/)
+    expect(study?.problem).toMatch(/visibilité/)
+    expect(study?.solution).toMatch(/gestion de comptes avec Firebase/)
+    expect(study?.solution).toMatch(/ne démontre pas l’existence d’un système complet de commerce électronique/)
+    expect(study?.features).toHaveLength(6)
+    // The BootstrapMade template is credited, never claimed as an original design.
+    expect(study?.architecture).toContain('EstateAgency')
+    expect(study?.architecture).toContain('BootstrapMade')
+    expect(study?.architecture).toMatch(/n’est pas présenté ici comme une création graphique personnelle/)
+    // Firebase stays an initial integration, not a complete backend.
+    expect(study?.architecture).toMatch(/prototype web composé de plusieurs pages/)
+    expect(study?.architecture).toMatch(/ne constituent pas une politique de sécurité de production/)
+    // The team context is explicit and no individual role is invented.
+    expect(study?.contribution).toContain('projet d’équipe')
+    expect(study?.contribution).toMatch(/travail collectif/)
+    expect(study?.contribution).not.toMatch(/chef de projet|responsable frontend|développeur Firebase principal/i)
+    expect(study?.challenges).toHaveLength(4)
+    // Demo content, partial features and the missing deployment stay visible.
+    expect(study?.achievements).toMatch(/contenus de démonstration/)
+    expect(study?.achievements).toMatch(/recherche et les filtres/)
+    expect(study?.achievements).toMatch(/pas hébergé/)
+    expect(study?.achievements).toMatch(/ni paiement, ni panier, ni gestion de commandes/)
+    expect(study?.nextSteps).toHaveLength(6)
+    expect(study?.technologies).toEqual(['HTML', 'CSS', 'JavaScript', 'Bootstrap', 'Firebase', 'Webpack'])
+    expect(study?.links?.github).toBe('https://github.com/Tranck04/NyumbArt')
+    expect(study?.githubPublic).toBe(true)
+    // No fabricated commercial result, prize, traffic figure or public URL.
+    const raw = JSON.stringify(study)
+    expect(raw).not.toMatch(/prix remporté|récompense|gagnant du challenge/i)
+    expect(raw).not.toMatch(/\d+\s*(utilisateurs|artistes inscrits|œuvres vendues)/i)
+    expect(study?.links?.website).toBeUndefined()
+    expect(study?.links?.demo).toBeUndefined()
+    expect(study?.gallery).toBeUndefined()
+  })
+
+  it('documents every project of the catalogue with a real case study', () => {
+    for (const project of projects) {
+      expect(project.signature).toBeTruthy()
+      expect(project.description).toBeTruthy()
+      expect(project.problem).toBeTruthy()
+      expect(project.solution).toBeTruthy()
+      expect(project.features?.length).toBeGreaterThan(0)
+      expect(project.architecture).toBeTruthy()
+      expect(project.contribution).toBeTruthy()
+      expect(project.challenges?.length).toBeGreaterThan(0)
+      expect(project.achievements || project.results).toBeTruthy()
+      expect(project.technologies?.length).toBeGreaterThan(0)
     }
   })
 })
