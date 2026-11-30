@@ -34,11 +34,17 @@ function Gallery({ title, signature, images, reduced }: Omit<Props, 'gallery'> &
 
   useLayoutEffect(() => {
     const hero = root.current!, text = copy.current!, veil = shade.current!
+    const toolbar = hero.querySelector<HTMLElement>('.hero-gallery-toolbar')!
     const scroller = hero.closest<HTMLElement>('.overlay-scroll')
     let timeline: gsap.core.Timeline | undefined
     const draw = (instant = false) => {
       timeline?.kill()
-      const closed = Math.max(220, text.offsetHeight + 116)
+      // The toolbar can wrap as text grows: measure the whole reading composition.
+      const styles = getComputedStyle(hero)
+      const copyStyles = getComputedStyle(text)
+      const closed = Math.max(220, text.offsetHeight + toolbar.offsetHeight
+        + (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
+        + (parseFloat(copyStyles.marginTop) || 0))
       const expanded = Math.max(closed + 100, Math.min((scroller?.clientHeight || window.innerHeight) * .82, 720))
       const targets = { height: open ? expanded : closed, y: open ? expanded - closed : 0, scale: open ? .86 : 1 }
       if (instant || reduced || !initialized.current) {
@@ -57,13 +63,15 @@ function Gallery({ title, signature, images, reduced }: Omit<Props, 'gallery'> &
     }
     draw()
     const resize = () => draw(true)
-    let dimensions = `${text.offsetWidth}:${text.offsetHeight}:${scroller?.clientHeight}`
+    const measureDimensions = () => `${text.offsetWidth}:${text.offsetHeight}:${toolbar.offsetHeight}:${scroller?.clientHeight}`
+    let dimensions = measureDimensions()
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
-      const next = `${text.offsetWidth}:${text.offsetHeight}:${scroller?.clientHeight}`
+      const next = measureDimensions()
       if (next !== dimensions) { dimensions = next; resize() }
     })
     if (scroller) observer?.observe(scroller)
     observer?.observe(text)
+    observer?.observe(toolbar)
     window.addEventListener('resize', resize)
     return () => { timeline?.kill(); observer?.disconnect(); window.removeEventListener('resize', resize) }
   }, [open, reduced])

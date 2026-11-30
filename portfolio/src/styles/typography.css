@@ -1,0 +1,20 @@
+/* Shared roles use existing selectors, so components need no extra class list.
+   Local sheets own composition, colour and spacing, not competing title sizes. */
+body { font-size: var(--text-body); line-height: var(--leading-body); }
+h1 { font-size: var(--text-display); line-height: .96; }
+.projects-heading h2, .archive-heading h2, .journey-heading h2,
+.skills-heading h2, .contact-heading h2 { font-size: var(--text-section); line-height: var(--leading-heading); overflow-wrap: anywhere; }
+.journey-detail h3, .skill-details h3, .study-section h3 { font-size: var(--text-panel); line-height: var(--leading-heading); }
+.project-card h3 { font-size: var(--text-card); line-height: 1.15; }
+.project-card-small h3, .secondary-card h3 { font-size: var(--text-item); line-height: 1.2; }
+.study-intro h2, .detail-heading h2 { font-size: var(--text-study); line-height: 1.05; }
+.hero-intro p { font-size: var(--text-intro); line-height: var(--leading-intro); }
+.study-signature { font: italic var(--text-signature)/1.35 var(--font-serif); }
+.greeting { font-size: var(--text-greeting); }
+.study-facts .study-role dd { font-size: var(--text-body); line-height: var(--leading-body); }
+/* Text may grow at the user's preferred size; words never widen a grid track. */
+.hero-copy, .project-card-content, .secondary-card-body, .journey-detail-inner,
+.skill-detail-content, .contact-content { min-width: 0; overflow-wrap: anywhere; }
+.hero-description, .project-card-summary, .secondary-card p, .journey-detail-description,
+.journey-numbered, .journey-example, .journey-result, .skill-description,
+.skill-growth-list, .study-prose, .study-summary, .study-numbered, .study-steps { max-width: 68ch; }

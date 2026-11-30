@@ -8,7 +8,6 @@
 }
 .stage :is(.hero, .projects-shell, .journey-shell, .skills-shell, .contact-shell) {
   display: grid;
-  grid-template-rows: 16px minmax(0, 1fr) var(--scene-footer-height);
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -16,6 +15,7 @@
   margin: auto;
   padding: var(--scene-top) var(--scene-right) var(--scene-bottom) var(--scene-left);
   overflow: hidden;
+  grid-template-rows: minmax(1.25rem, max-content) minmax(0, 1fr) minmax(var(--scene-footer-height), max-content);
 }
 .stage :is(.hero-panel, .project-view, .journey-panel, .skills-panel, .contact-panel) {
   overflow: hidden;
@@ -26,7 +26,7 @@
   padding: 0;
   min-height: 0;
   align-items: center;
-  line-height: 16px;
+  line-height: var(--leading-label);
 }
 .scene-body, .stage .hero-grid {
   min-width: 0;
@@ -54,7 +54,7 @@
   border-top: 1px solid var(--line);
 }
 .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer) button { min-height: 28px; padding: 3px 0; }
-.stage .journey-instruction { margin: 0; font-size: 8px; }
+.stage .journey-instruction { margin: 0; font-size: var(--text-micro); line-height: var(--leading-label); }
 /* Internal gallery navigation belongs to the content, not to the shared viewport label. */
 .stage .view-topline .back-button { padding: 0; min-height: 16px; border: 0; }
 .stage .intro-eyebrow { top: var(--scene-top); left: calc(max(0px, (100vw - 1480px) / 2) + var(--scene-left)); }
@@ -68,18 +68,18 @@
 @media (max-width: 760px) {
   :root { --scene-top: 28px; --scene-bottom: 105px; --scene-left: 26px; --scene-right: 26px; --scene-footer-height: 0px; }
   /* On mobile the fixed navigation is the only bottom bar: scenes keep a header row and a scrolling body. */
-  .stage :is(.hero, .projects-shell, .journey-shell, .skills-shell, .contact-shell) { grid-template-rows: 16px minmax(0, 1fr); }
+  .stage :is(.hero, .projects-shell, .journey-shell, .skills-shell, .contact-shell) {
+    grid-template-rows: minmax(1.25rem, max-content) minmax(0, 1fr); }
   .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer, .archive-note) { display: none; }
   .scene-body, .stage .hero-grid { padding: 28px 4px 22px; }
   /* Keep a header dock for Bloub outside the Hero's existing content scroller. */
-  .stage .hero { grid-template-rows: calc(16px + 56px) minmax(0, 1fr); padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); pointer-events: none; }
+  .stage .hero { padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); pointer-events: none; grid-template-rows: minmax(4.5rem, max-content) minmax(0, 1fr); }
   .stage .hero-top, .stage .hero-grid { pointer-events: auto; }
   .stage .hero-top { align-self: start; }
   .stage .hero-bottom { display: none; }
   .stage .hero-grid { gap: 44px; padding-top: 16px; padding-bottom: 28px; }
   .stage .hero-copy, .stage .hero-grid > .portrait-wrap { flex-shrink: 0; min-width: 0; max-width: 100%; }
   .stage .hero-copy .role { max-width: none; padding-top: 0; margin-bottom: 22px; }
-  .stage .hero-copy h1 { font-size: clamp(42px, 12.8vw, 96px); }
   .stage .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .stage .hero-actions .button { max-width: 100%; white-space: normal; padding-block: 12px; }
   .stage .hero-grid > .portrait-wrap { position: relative; top: auto; order: -1; width: min(100%, 360px); align-self: center; margin: 0; }
@@ -89,30 +89,28 @@
   .stage .hero .portrait-socials { gap: clamp(5px, 1.7vw, 9px); }
   .stage .hero .portrait-social { width: clamp(28px, 8vw, 34px); height: clamp(28px, 8vw, 34px); }
   .stage .hero .portrait-social svg { width: clamp(13px, 3.9vw, 16px); height: clamp(13px, 3.9vw, 16px); }
-  .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer, .archive-note) { font-size: 8px; flex-direction: row; }
+  .stage :is(.hero-bottom, .projects-footer, .journey-bottom, .skills-bottom, .contact-footer, .archive-note) { font-size: var(--text-micro); flex-direction: row; line-height: var(--leading-label); }
   .stage :is(.projects-footer, .journey-bottom, .skills-bottom, .contact-footer) button { min-height: 44px; }
   .stage .contact-footer > span { width: auto; }
   .stage .contact-footer button:last-child { margin-left: 0; }
   .stage .journey-legend { gap: 7px; }
-  .stage .journey-legend li { font-size: 8px; }
+  .stage .journey-legend li { font-size: var(--text-micro); line-height: var(--leading-label); }
   .stage .journey-instruction { display: none; }
 }
 @media (max-width: 370px) {
   :root { --scene-left: 20px; --scene-right: 20px; }
 }
-/* Height-driven compaction: every desktop scene fits the real viewport height. */
+/* Short viewports compact spacing only; content retains its type scale and internal scroll. */
 @media (min-width: 761px) and (max-height: 820px) {
   :root { --scene-top: 22px; --scene-bottom: 16px; --scene-footer-height: 52px; }
   .scene-body, .stage .hero-grid { padding-top: 16px; padding-bottom: 14px; }
-  h1 { font-size: clamp(48px, 5.6vw, 78px); margin-bottom: 18px; }
-  .stage :is(.projects-heading h2, .journey-heading h2, .skills-heading h2, .archive-heading h2, .contact-heading h2) { font-size: clamp(30px, 3.4vw, 44px); }
+  h1 { margin-bottom: 18px; }
   .stage :is(.projects-heading, .journey-heading, .skills-heading, .archive-heading) { margin-top: 14px; margin-bottom: 14px; }
   .stage :is(.journey-heading > p, .skills-heading > p, .archive-heading > p) { margin-top: 8px; }
 }
 @media (min-width: 761px) and (max-height: 680px) {
   :root { --scene-top: 14px; --scene-bottom: 12px; --scene-footer-height: 46px; }
   .scene-body, .stage .hero-grid { padding-top: 10px; padding-bottom: 8px; }
-  h1 { font-size: clamp(42px, 5vw, 64px); margin-bottom: 12px; }
-  .stage :is(.projects-heading h2, .journey-heading h2, .skills-heading h2, .archive-heading h2, .contact-heading h2) { font-size: clamp(26px, 3vw, 36px); }
+  h1 { margin-bottom: 12px; }
   .stage :is(.projects-heading, .journey-heading, .skills-heading, .archive-heading) { margin-top: 8px; margin-bottom: 10px; }
 }

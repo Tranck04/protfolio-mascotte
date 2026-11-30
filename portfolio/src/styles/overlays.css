@@ -15,5 +15,6 @@
 @media (max-width: 760px) {
   .overlay-panel { width: min(92vw, 680px); height: min(90dvh, 720px); }
   .overlay-close { top: 12px; right: 12px; width: 38px; height: 38px; }
-  .overlay-scroll { padding: 44px 22px 36px; }
+  /* The fixed navbar may overlap the sheet's lower edge on short / zoomed viewports. */
+  .overlay-scroll { padding: 44px 22px max(4.5rem, calc(env(safe-area-inset-bottom) + 4.5rem)); }
 }

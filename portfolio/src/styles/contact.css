@@ -2,31 +2,31 @@
 .stage[data-scene='intro'] .contact-panel { visibility: hidden; }
 .contact-shell { max-width: 1480px; margin: auto; height: 100%; }
 .contact-topline { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
-.contact-topline > span:last-child { font: 9px/1.7 var(--font-mono); letter-spacing: 1.2px; color: var(--secondary); }
+.contact-topline > span:last-child { font: var(--text-micro)/var(--leading-label) var(--font-mono); letter-spacing: 1.2px; color: var(--secondary); }
 .stage .contact-body { padding: 12px 6px; }
-.contact-content { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.2dvh, 14px); min-height: 100%; width: 100%; padding-block: clamp(8px, 1.5dvh, 20px); text-align: center; }
+.contact-content { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.2dvh, 14px); min-height: 100%; width: 100%; padding-block: clamp(8px, 1.5dvh, 20px); text-align: center; justify-content: safe center; }
 .contact-heading { margin: 0; }
-.contact-heading h2 { margin: 0; font-size: clamp(38px, 4.5vw, 66px); line-height: 1.1; font-weight: 400; letter-spacing: -.055em; }
-.contact-heading h2 em { color: var(--accent); font-family: Georgia, serif; font-weight: 400; }
+.contact-heading h2 { margin: 0; font-weight: 400; letter-spacing: -.055em; }
+.contact-heading h2 em { color: var(--accent); font-family: var(--font-serif); font-weight: 400; }
 .contact-heading h2:focus { outline: none; }
-.contact-heading > p { margin: 12px 0 0; color: var(--secondary); font-size: 13px; line-height: 1.8; }
+.contact-heading > p { margin: 12px 0 0; color: var(--secondary); font-size: var(--text-body); line-height: var(--leading-body); }
 .contact-mascot-anchor { width: clamp(108px, 16dvh, 180px); aspect-ratio: 1; flex: 0 0 auto; pointer-events: none; }
 .contact-actions { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; }
-.contact-email { text-decoration: none; min-height: 48px; font-size: 13px; }
-.contact-copy { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--secondary); min-height: 44px; padding: 8px 12px; font-size: 11px; }
+.contact-email { text-decoration: none; min-height: 48px; line-height: var(--leading-secondary); font-size: var(--text-body); overflow-wrap: anywhere; }
+.contact-copy { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--secondary); min-height: 44px; padding: 8px 12px; font-size: var(--text-secondary); line-height: var(--leading-secondary); }
 .contact-copy:hover { color: var(--accent); }
 .contact-copy:disabled { cursor: progress; }
-.contact-copy-status { margin: 0; min-height: 20px; color: var(--accent); font: 10px/20px var(--font-mono); }
-.contact-copy-fallback { max-width: 360px; margin: 8px 0; color: var(--secondary); font-size: 12px; line-height: 1.7; }
+.contact-copy-status { margin: 0; min-height: 20px; color: var(--accent); font: var(--text-meta)/var(--leading-meta) var(--font-mono); }
+.contact-copy-fallback { max-width: 360px; margin: 8px 0; color: var(--secondary); font-size: var(--text-secondary); line-height: var(--leading-secondary); }
 .contact-copy-fallback p { margin: 0 0 8px; }
 .contact-copy-fallback code { display: inline-block; max-width: 100%; color: var(--fg); user-select: all; overflow-wrap: anywhere; padding: 8px; border-radius: 6px; }
 .contact-copy-fallback code:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.contact-email-missing { margin: 0; font-size: 12px; color: var(--secondary); }
+.contact-email-missing { margin: 0; font-size: var(--text-secondary); color: var(--secondary); line-height: var(--leading-secondary); }
 .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; list-style: none; padding: 0; margin: 0; }
-.contact-links a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; color: var(--secondary); font-size: 12px; text-decoration: none; border-radius: 5px; padding: 6px; }
+.contact-links a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; color: var(--secondary); font-size: var(--text-secondary); text-decoration: none; border-radius: 5px; padding: 6px; line-height: var(--leading-secondary); max-width: 100%; overflow-wrap: anywhere; }
 .contact-links a > svg:last-child { color: var(--accent); }
 .contact-links a:hover { color: var(--accent); }
-.contact-footer { color: var(--secondary); font: 9px/1.7 var(--font-mono); }
+.contact-footer { color: var(--secondary); font: var(--text-micro)/var(--leading-label) var(--font-mono); }
 .contact-footer button { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 5px; background: transparent; color: var(--secondary); font: inherit; }
 .contact-footer button:hover { color: var(--accent); }
 .contact-footer button:last-child { color: var(--fg); }
@@ -34,18 +34,17 @@
 .portrait-social[href] { text-decoration: none; }
 @media (min-width: 761px) and (max-height: 680px) {
   .stage .contact-body { padding-block: 6px; }
-  .contact-content { gap: 5px; padding-block: 5px; }
+  .contact-content { gap: 5px; padding-block: 5px; justify-content: safe center; }
   .contact-heading > p { margin-top: 7px; }
   .contact-mascot-anchor { width: clamp(80px, 14dvh, 110px); }
 }
 @media (max-width: 760px) {
-  .stage .contact-panel .contact-shell { grid-template-rows: 36px minmax(0, 1fr); }
+  .stage .contact-panel .contact-shell { grid-template-rows: minmax(3rem, max-content) minmax(0, 1fr); }
   .stage .contact-shell .contact-topline { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; }
-  .contact-topline > span:last-child { display: block; font-size: 8px; line-height: 1.5; letter-spacing: .2px; }
+  .contact-topline > span:last-child { display: block; letter-spacing: .2px; }
   .stage .contact-body { padding: 16px 4px; }
-  .contact-content { gap: 12px; padding-block: 12px; }
-  .contact-heading h2 { font-size: clamp(38px, 8.8vw, 52px); }
-  .contact-heading > p { max-width: 34ch; margin-inline: auto; font-size: 12px; }
+  .contact-content { gap: 12px; padding-block: 12px; justify-content: safe center; }
+  .contact-heading > p { max-width: 34ch; margin-inline: auto; }
   .contact-mascot-anchor { width: clamp(104px, 16dvh, 140px); }
   .contact-links { gap: 8px 22px; }
 }

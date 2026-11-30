@@ -12,5 +12,32 @@
   --secondary: color-mix(in srgb, var(--color-paper) 65%, var(--color-ink));
   --font-sans: 'Arial', 'Helvetica Neue', sans-serif;
   --font-mono: 'Consolas', 'SFMono-Regular', monospace;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  /* Functional type respects the browser's default font size (normally 16px). */
+  --text-body: 1rem;
+  --text-intro: 1.125rem;
+  --text-secondary: 0.875rem;
+  --text-meta: 0.8125rem;
+  --text-badge: 0.75rem;
+  --text-micro: 0.6875rem;
+  --leading-body: 1.7;
+  --leading-intro: 1.6;
+  --leading-secondary: 1.6;
+  --leading-meta: 1.5;
+  --leading-label: 1.4;
+  --leading-heading: 1.1;
+  /* One monotonic width-driven scale; short viewports compact spacing, not type. */
+  --text-display: clamp(2.625rem, 7.1vw, 6.625rem);
+  --text-section: clamp(2.125rem, calc(1.5rem + 2.2vw), 4.125rem);
+  --text-panel: clamp(1.625rem, calc(1rem + 1.5vw), 2.9375rem);
+  --text-item: clamp(1.25rem, calc(1rem + 0.6vw), 1.75rem);
+  --text-card: 2.125rem;
+  --text-study: clamp(2.625rem, 6vw, 5.875rem);
+  --text-signature: clamp(1.375rem, 2.6vw, 2.125rem);
+  --text-greeting: clamp(3.375rem, 14vw, 13rem);
   color-scheme: dark;
+}
+/* High browser zoom can leave fewer than 300 CSS pixels: keep section words readable. */
+@media (max-width: 300px) {
+  :root { --text-section: clamp(1.875rem, 11.3vw, 2.125rem); }
 }

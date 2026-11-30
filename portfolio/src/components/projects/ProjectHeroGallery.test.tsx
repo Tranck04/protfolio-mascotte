@@ -56,6 +56,27 @@ it('cycles in both directions and keeps the title transform stable while images 
   await act(() => toggle().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })))
   expect(currentAlt()).toBe(gallery[0].alt)
 })
+it('reserves the wrapped toolbar, copy and padding when preferred text size grows', async () => {
+  let notify = () => {}
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { notify = callback }
+    observe() {}
+    disconnect() {}
+  })
+  await render()
+  let toolbarHeight = 140
+  Object.defineProperty(scroller.querySelector('.hero-gallery-toolbar')!, 'offsetHeight', { get: () => toolbarHeight })
+  Object.defineProperty(scroller.querySelector('.hero-gallery-copy')!, 'offsetHeight', { get: () => 180 })
+  hero().style.paddingTop = '14px'
+  hero().style.paddingBottom = '64px'
+  scroller.querySelector<HTMLElement>('.hero-gallery-copy')!.style.marginTop = '16px'
+  notify()
+  expect(parseFloat(hero().style.height)).toBe(414)
+  // A further toolbar wrap must trigger a fresh measurement without changing the title.
+  toolbarHeight = 240
+  notify()
+  expect(parseFloat(hero().style.height)).toBe(514)
+})
 it('omits arrows for one image and remains readable after a loading error', async () => {
   await render([gallery[0]]); await clickToggle()
   expect(scroller.querySelector('.hero-gallery-arrows')).toBeNull()
